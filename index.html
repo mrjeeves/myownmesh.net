@@ -1,249 +1,159 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MyOwnMesh — a private mesh network you actually own</title>
-  <meta name="description" content="Your devices find each other and talk directly over encrypted WebRTC — zeroconf on the LAN over mDNS/DNS-SD, a relay you can run yourself beyond it, or fully air-gapped. No account, no port forwarding, no servers you don't run." />
-  <link rel="stylesheet" href="styles.css?v=5" />
-  <meta property="og:title" content="MyOwnMesh — a private mesh network you actually own" />
-  <meta property="og:description" content="Devices find each other on the LAN by themselves (mDNS/DNS-SD, on by default) and talk over encrypted WebRTC. Run the whole stack — discovery, NAT traversal, relay — yourself, anywhere. Even air-gapped." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://myownmesh.net/" />
-  <meta name="theme-color" content="#0f0f0f" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyOwnMesh · Private networking with hybrid post-quantum key exchange</title>
+  <meta name="description" content="Connect devices over WebRTC. Inspect each link, run your own relays or embed the Rust core. Explore hybrid key exchange with X25519 and ML-KEM-768 on main.">
+  <meta property="og:title" content="MyOwnMesh · A private mesh you control">
+  <meta property="og:description" content="See how hybrid post-quantum key exchange protects mesh data between upgraded devices.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://myownmesh.net/">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=6">
+  <meta name="theme-color" content="#090b15">
+  <meta property="og:image" content="https://myownmesh.net/assets/preview.png">
+  <meta property="og:image:alt" content="MyOwnMesh pairs X25519 and ML-KEM-768 for hybrid key exchange">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">MyOwnMesh</div>
-      <nav class="topnav">
-        <a href="/download.html">Download</a>
-        <a href="#get">Install</a>
-        <a href="#discovery">Discovery</a>
-        <a href="/self-host.html">Run your own</a>
-        <a href="#how">How it works</a>
-        <a href="#embed">Embed</a>
-        <a href="#docs">Docs</a>
-        <a class="gh" href="https://github.com/mrjeeves/MyOwnMesh" aria-label="GitHub repository">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.6.1-3.3 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 3 .1 3.3.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.4 5.9.4.4.8 1.1.8 2.3v3.4c0 .3.2.7.8.6A12 12 0 0 0 12 .5"/>
-          </svg>
-          <span>GitHub</span>
-        </a>
+      <a class="brand" href="/"><img width="33" height="33" src="/assets/mark.svg" alt="">MyOwnMesh</a>
+      <nav aria-label="Main" class="topnav">
+        <a href="/#how">How it works</a>
+        <a href="/#desktop">Desktop</a>
+        <a href="/self-host.html">Self-host</a>
+        <a href="/#embed">Rust</a>
+        <a href="/#docs">Docs</a>
       </nav>
+      <a class="repo" href="https://github.com/mrjeeves/MyOwnMesh">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="nav-get" href="/download.html">Download</a>
     </div>
   </header>
-
   <main>
-    <section class="hero">
-      <div class="hero-inner">
+    <section class="intro">
+      <div class="inner">
+        <div class="pitch">
+          <a class="eyebrow announcement" href="https://github.com/mrjeeves/MyOwnMesh/pull/139"><i></i> New on main &nbsp; / &nbsp; Hybrid TLS <span aria-hidden="true">↗</span></a>
+          <h1>Private mesh.<br><em>Post-quantum</em><br>key exchange.</h1>
+          <p class="lead">Connect your devices directly, at home or across the internet. Upgraded peers combine X25519 and ML-KEM-768 to protect the data they exchange.</p>
+          <div class="actions">
+            <a class="btn primary" href="#how">How it works <span aria-hidden="true">↓</span></a>
+            <a class="btn ghost" href="#get">Get MyOwnMesh</a>
+          </div>
+          <p class="release-note">Hybrid TLS is available <a href="#source">from source</a>. The v0.3.22 release uses classical DTLS.</p>
+        </div>
+        <img class="hero-art" src="/assets/hybrid.svg" width="720" height="552" fetchpriority="high" alt="A laptop, desktop, server and phone around the two layers of the key exchange, ML-KEM-768 and X25519.">
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="inner split">
         <div>
-          <h1>A private mesh network you&nbsp;actually&nbsp;own.</h1>
-          <p class="lede">
-            Your devices find each other and talk <em>directly</em> —
-            encrypted end to end. On the same LAN they discover each other
-            <em>by themselves</em>, over mDNS/DNS-SD. No account, no port
-            forwarding, no static IPs, and no servers you don't run.
-          </p>
-          <div class="cta-row">
-            <a class="btn primary" href="/download.html">Download the app</a>
-            <a class="btn ghost" href="#get">Install from the terminal</a>
-          </div>
-          <div class="badge-row">
-            <span class="badge">MIT</span>
-            <span class="badge"><span id="version-badge">v0.2.30</span> · alpha</span>
-            <span class="badge">zeroconf · mDNS/DNS-SD</span>
-            <span class="badge">macOS · Linux · Windows · Pi</span>
-          </div>
+          <p class="eyebrow">The handshake</p>
+          <h2>What protects this link?</h2>
+          <p>Each pair of devices negotiates its own connection. Two upgraded peers combine a classical key exchange with <a class="link" href="https://csrc.nist.gov/pubs/fips/203/final">post-quantum ML-KEM</a> in TLS 1.3. This helps protect data recorded today against future decryption.</p>
+          <p>Approval messages, controls and application data travel over that protected channel. Ed25519 still verifies device identities. Native audio and video still use DTLS-SRTP.</p>
+          <a class="forward" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/CONNECTION-ENGINE.md#hybrid-data-channel-protection">Read the handshake design ↗</a>
         </div>
+        <fieldset class="demo">
+          <legend>Compare peer connections</legend>
+          <div class="choices">
+            <label><input type="radio" name="pair" value="new" checked>Both upgraded</label>
+            <label><input type="radio" name="pair" value="old">Older peer</label>
+            <label><input type="radio" name="pair" value="strict">Hybrid required</label>
+          </div>
+          <div class="trace" aria-hidden="true">
+            <div class="end"><svg viewBox="0 0 64 52"><rect x="9" y="4" width="46" height="35" rx="4"/><path d="M10 39 3 46q0 3 3 3h52q3 0 3-3l-7-7M27 44h10"/></svg>Studio</div>
+            <div class="wire"><span class="new">Hybrid TLS</span><span class="old">Classical DTLS</span><span class="strict">Blocked</span></div>
+            <div class="end"><svg viewBox="0 0 64 52"><rect x="4" y="4" width="56" height="35" rx="4"/><path d="M5 31h54M28 39l-2 9m10-9 2 9m-19 0h26"/></svg><span class="new">Upgraded PC</span><span class="old strict">Older PC</span></div>
+          </div>
+          <p class="new"><strong>Hybrid TLS</strong> starts automatically when both peers prove support. A failed upgrade closes the link.</p>
+          <p class="old"><strong>Classical DTLS</strong> keeps an older peer connected under the default policy. That link has no post-quantum key exchange.</p>
+          <p class="strict"><strong>Connection refused.</strong> Turn on “Require hybrid TLS for data” to exclude an older peer. Saving reconnects this device’s links on that network.</p>
+        </fieldset>
+      </div>
+    </section>
 
-        <!-- The LAN, finding itself. Pure CSS/SVG — no library, no video. -->
-        <div class="mesh-viz" role="img" aria-label="Diagram: four devices on one LAN discover each other over mDNS/DNS-SD and connect directly, without any server.">
-          <div class="viz-dots"></div>
-          <div class="viz-head">
-            <span>your LAN · 192.168.1.0/24</span>
-            <span><span class="on">●</span> mdns — on by default</span>
+    <section id="desktop">
+      <div class="inner">
+        <p class="eyebrow">Desktop tour</p>
+        <h2>See your mesh in action.</h2>
+        <div class="tour">
+          <div class="stops" role="group" aria-label="Desktop screenshots">
+            <button type="button" data-view="link" aria-pressed="true"><b>01</b><span><strong>Inspect a peer</strong>Select a device on the map. “Data on this link” shows the protection in use.</span></button>
+            <button type="button" data-view="require-hybrid"><b>02</b><span><strong>Require hybrid TLS</strong>Open Settings → Networks → Settings. Change the connection policy for this device.</span></button>
+            <button type="button" data-view="connections"><b>03</b><span><strong>Check connections</strong>Compare round-trip times and see which peers have authenticated.</span></button>
+            <button type="button" data-view="services"><b>04</b><span><strong>Host services</strong>Run your own signaling, STUN or TURN services in the same daemon.</span></button>
           </div>
-          <!-- ring wiring between the four peers -->
-          <svg class="viz-wires" viewBox="0 0 520 430" preserveAspectRatio="none" aria-hidden="true">
-            <!-- kestrel → den-tower -->
-            <path class="viz-wire" d="M 146 118 C 220 84, 320 84, 390 100" />
-            <path class="viz-flow" d="M 146 118 C 220 84, 320 84, 390 100" />
-            <!-- den-tower → nas -->
-            <path class="viz-wire" d="M 396 128 C 420 190, 420 250, 398 300" />
-            <path class="viz-flow" d="M 396 128 C 420 190, 420 250, 398 300" />
-            <!-- nas → pi -->
-            <path class="viz-wire" d="M 360 322 C 300 352, 200 352, 142 330" />
-            <path class="viz-flow" d="M 360 322 C 300 352, 200 352, 142 330" />
-            <!-- pi → kestrel -->
-            <path class="viz-wire" d="M 120 302 C 100 250, 102 180, 132 132" />
-            <path class="viz-flow" d="M 120 302 C 100 250, 102 180, 132 132" />
-            <!-- the new peer's DNS-SD record, tethered -->
-            <path class="viz-tether" d="M 378 306 L 300 250" />
-          </svg>
-          <!-- mDNS beacon, pulsing from the newest peer -->
-          <span class="viz-ping" style="left: 74%; top: 74%;"></span>
-          <span class="viz-ping" style="left: 74%; top: 74%; animation-delay: 1.7s;"></span>
-          <!-- the peers -->
-          <div class="viz-node" style="left: 26%; top: 26%;">
-            <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M2 19.5h20"/></svg></span>
-            <div><div class="nm">kestrel</div><div class="st"><span class="on">●</span> direct · this device</div></div>
-          </div>
-          <div class="viz-node" style="left: 76%; top: 22%;">
-            <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="1.5"/><path d="M11 7h2M11 11h2"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg></span>
-            <div><div class="nm">den-tower</div><div class="st"><span class="on">●</span> direct · 2 ms</div></div>
-          </div>
-          <div class="viz-node" style="left: 24%; top: 74%;">
-            <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="1.5"/><circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span>
-            <div><div class="nm">pi-closet</div><div class="st"><span class="on">●</span> headless daemon</div></div>
-          </div>
-          <div class="viz-node is-new" style="left: 74%; top: 74%;">
-            <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></span>
-            <div><div class="nm">nas-01</div><div class="st"><span class="nw">◆</span> just announced itself</div></div>
-          </div>
-          <!-- the DNS-SD record it announced -->
-          <div class="viz-record" style="left: 50%; top: 50%;">
-            <span class="rr-name">_myownmesh._tcp.local.</span><br />
-            <span class="rr-k">TXT</span> <span class="rr-v">room=a1b2c3d4…</span><br />
-            <span class="rr-k">SRV</span> <span class="rr-v">:53412 → sdp, unicast</span>
-          </div>
-          <div class="viz-foot">
-            <span><span class="hi">4 peers</span> · all direct</span>
-            <span>servers touched: <span class="hi">0</span></span>
-          </div>
+          <figure>
+            <a id="view-full" href="/assets/link.png" target="_blank" rel="noopener">
+              <img id="screen" src="/assets/link.png" alt="MyOwnMesh desktop showing the studio network and the Render peer’s hybrid TLS details" width="1650" height="1005" loading="lazy">
+            </a>
+            <figcaption>Desktop build from main · Sample devices <a href="/assets/link.png" id="full-link" target="_blank" rel="noopener">Full size ↗</a></figcaption>
+          </figure>
         </div>
       </div>
     </section>
 
-    <section class="show">
+    <section id="discovery">
       <div class="inner">
-        <h2>Same network ID, and they're talking.</h2>
-        <div class="term-grid">
-          <div class="term">
-            <div class="term-bar">
-              <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
-              <span class="term-cap">LAN peer via DNS-SD, no server · remote peer via relay</span>
-            </div>
-<div class="term-body"><span class="p">$</span> <span class="cmd">myownmesh serve</span>
-mdns: advertising <span class="v">_myownmesh._tcp.local.</span> · room <span class="v">a1b2c3d4…</span>
-signaling: online — listening in room <span class="v">a1b2c3d4…</span>
-peer <span class="v">6f2e…</span> found on the LAN → connecting
-peer <span class="v">6f2e…</span> <span class="on">ACTIVE</span>   direct · 3 ms   <span class="dim">(mdns)</span>
-peer <span class="v">9c81…</span> <span class="on">ACTIVE</span>   relay  · 38 ms  <span class="dim">(nostr)</span></div>
-          </div>
-          <div class="term">
-            <div class="term-bar">
-              <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
-              <span class="term-cap">go public over wss:// — one command</span>
-            </div>
-<div class="term-body"><span class="p">$</span> <span class="cmd">myownmesh install caddy myownmesh.com</span>
-<span class="ok">✓</span> Caddy installed.
-<span class="ok">✓</span> Wrote reverse-proxy block to /etc/caddy/Caddyfile
-<span class="ok">✓</span> Reloaded Caddy.
-Done. Peers can now reach you at  <span class="v">wss://myownmesh.com</span></div>
-          </div>
+        <p class="eyebrow">Discovery &amp; routing</p>
+        <h2>From the same desk to another city.</h2>
+        <div class="routes">
+          <article>
+            <svg viewBox="0 0 260 92" aria-hidden="true">
+              <rect x="6" y="8" width="248" height="76" rx="22" stroke-dasharray="3 5" opacity=".55"/>
+              <path d="M52 46h156"/><circle cx="46" cy="46" r="9"/><circle cx="214" cy="46" r="9"/>
+              <text x="130" y="35">mDNS</text>
+            </svg>
+            <h3>On the LAN</h3>
+            <p>Devices use mDNS to find peers with the same network ID nearby. You can run a local mesh without internet access.</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 260 92" aria-hidden="true">
+              <path d="M45 64 89 19h82l44 45" stroke-dasharray="3 5"/>
+              <path d="M52 64h156"/><circle cx="46" cy="64" r="9"/><circle cx="214" cy="64" r="9"/>
+              <text x="130" y="48">Direct</text>
+            </svg>
+            <h3>Across the internet</h3>
+            <p>A signaling relay introduces the devices. ICE tests routes, using STUN to help find a direct path. You still decide who joins.</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 260 92" aria-hidden="true">
+              <path d="M46 64 120 31h20l74 33"/>
+              <rect x="96" y="15" width="68" height="32" rx="6" fill="var(--bg)"/>
+              <circle cx="46" cy="64" r="9"/><circle cx="214" cy="64" r="9"/><text x="130" y="36">TURN</text>
+            </svg>
+            <h3>When direct paths fail</h3>
+            <p>TURN passes encrypted traffic between the same two peers. A hybrid data link stays hybrid through the relay.</p>
+          </article>
+        </div>
+        <div id="selfhost">
+          <div><h3>Run the infrastructure yourself.</h3>
+            <p>Host signaling, STUN and TURN in the daemon. If another mesh device forwards a message, it can read it. Each hop has its own keys.</p></div>
+          <a href="/self-host.html" class="btn ghost">Self-hosting guide →</a>
         </div>
       </div>
     </section>
 
-    <section id="discovery" class="show">
-      <div class="inner">
-        <h2>Three ways peers find each other<span class="new-chip">new in 0.2.26</span></h2>
-        <p class="section-lede">
-          Every network now runs mDNS/DNS-SD beside its relay — pure Rust,
-          no Avahi, no Bonjour — so the fastest path is often no server at all.
-        </p>
-        <div class="disc-grid">
-          <article class="disc is-new">
-            <div class="disc-stage" aria-hidden="true">
-              <svg viewBox="0 0 260 158">
-                <circle class="d-ping" cx="75" cy="82" r="58" fill="none" stroke="#8b8bff" stroke-width="1.5" />
-                <circle class="d-ping d2" cx="75" cy="82" r="58" fill="none" stroke="#8b8bff" stroke-width="1.5" />
-                <path d="M 96 82 L 164 82" stroke="#8b8bff" stroke-width="1.6" opacity="0.5" />
-                <path class="d-flow" d="M 96 82 L 164 82" stroke="#b9b9ff" stroke-width="1.6" />
-                <rect x="55" y="66" width="40" height="32" rx="6" fill="#131320" stroke="#2a2a40" />
-                <rect x="164" y="66" width="40" height="32" rx="6" fill="#131320" stroke="#2a2a40" />
-                <circle cx="75" cy="82" r="3.5" fill="#8b8bff" />
-                <circle cx="184" cy="82" r="3.5" fill="#8b8bff" />
-                <text x="130" y="70" text-anchor="middle" fill="#6a6a85" font-family="ui-monospace, monospace" font-size="8.5">direct · 3 ms</text>
-                <text x="130" y="128" text-anchor="middle" fill="#8b8bff" font-family="ui-monospace, monospace" font-size="9">_myownmesh._tcp.local.</text>
-              </svg>
-            </div>
-            <div class="disc-body">
-              <h3>Same room? No server.</h3>
-              <p>On a shared LAN peers register a DNS-SD service, spot each other, and dial direct. Clock-free — a device fresh out of the box, before NTP, still gets found.</p>
-              <div class="disc-conf"><span class="k">"signaling":</span> { <span class="k">"mdns":</span> <span class="on">true</span> }   <span class="k">// the default</span></div>
-            </div>
-          </article>
-          <article class="disc">
-            <div class="disc-stage" aria-hidden="true">
-              <svg viewBox="0 0 260 158">
-                <path d="M 60 108 C 90 60, 170 60, 200 108" stroke="#8b8bff" stroke-width="1.6" fill="none" opacity="0.5" />
-                <path class="d-flow" d="M 60 108 C 90 60, 170 60, 200 108" stroke="#b9b9ff" stroke-width="1.6" fill="none" />
-                <path d="M 60 108 L 122 38 M 200 108 L 138 38" stroke="#6a6a85" stroke-width="1" stroke-dasharray="3 5" opacity="0.7" />
-                <circle cx="130" cy="32" r="9" fill="none" stroke="#8b8bff" stroke-width="1.5" />
-                <circle cx="130" cy="32" r="2.5" fill="#8b8bff" />
-                <rect x="40" y="92" width="40" height="32" rx="6" fill="#131320" stroke="#2a2a40" />
-                <rect x="180" y="92" width="40" height="32" rx="6" fill="#131320" stroke="#2a2a40" />
-                <circle cx="60" cy="108" r="3.5" fill="#8b8bff" />
-                <circle cx="200" cy="108" r="3.5" fill="#8b8bff" />
-                <text x="130" y="18" text-anchor="middle" fill="#6a6a85" font-family="ui-monospace, monospace" font-size="8.5">the relay only introduces</text>
-                <text x="130" y="100" text-anchor="middle" fill="#6a6a85" font-family="ui-monospace, monospace" font-size="8.5">traffic stays direct</text>
-              </svg>
-            </div>
-            <div class="disc-body">
-              <h3>Different networks? A room handle.</h3>
-              <p>Peers meet in a room at a signaling relay — the project's, or yours with one command. It brokers the handshake and never sees your traffic.</p>
-              <div class="disc-conf">myownmesh install caddy <span class="v">your-domain</span></div>
-            </div>
-          </article>
-          <article class="disc is-new">
-            <div class="disc-stage" aria-hidden="true">
-              <svg viewBox="0 0 260 158">
-                <path d="M 108 30 a 14 14 0 0 1 27 -3 a 11 11 0 0 1 9 20 h -40 a 11 11 0 0 1 4 -17" fill="none" stroke="#6a6a85" stroke-width="1.5" opacity="0.7" />
-                <path d="M 100 14 L 162 52" stroke="#ffb4b4" stroke-width="1.8" stroke-linecap="round" opacity="0.85" />
-                <path d="M 75 112 L 130 90 L 185 112" stroke="#8b8bff" stroke-width="1.6" fill="none" opacity="0.5" />
-                <path class="d-flow" d="M 75 112 L 130 90 L 185 112" stroke="#b9b9ff" stroke-width="1.6" fill="none" />
-                <path d="M 75 112 L 185 112" stroke="#8b8bff" stroke-width="1.6" opacity="0.5" />
-                <path class="d-flow" d="M 75 112 L 185 112" stroke="#b9b9ff" stroke-width="1.6" />
-                <rect x="55" y="96" width="40" height="32" rx="6" fill="#131320" stroke="#2a2a40" />
-                <rect x="165" y="96" width="40" height="32" rx="6" fill="#131320" stroke="#2a2a40" />
-                <rect x="110" y="74" width="40" height="32" rx="6" fill="#131320" stroke="#2a2a40" />
-                <circle cx="75" cy="112" r="3.5" fill="#8b8bff" />
-                <circle cx="185" cy="112" r="3.5" fill="#8b8bff" />
-                <circle cx="130" cy="90" r="3.5" fill="#8b8bff" />
-                <text x="130" y="150" text-anchor="middle" fill="#6a6a85" font-family="ui-monospace, monospace" font-size="8.5">no internet · still a mesh</text>
-              </svg>
-            </div>
-            <div class="disc-body">
-              <h3>No internet? No problem.</h3>
-              <p>Set the strategy to <code>"none"</code>, leave mDNS on, and co-located devices form a fully air-gapped mesh — zero remote infrastructure, same encryption.</p>
-              <div class="disc-conf"><span class="k">"strategy":</span> <span class="v">"none"</span> · <span class="k">"mdns":</span> <span class="on">true</span></div>
-            </div>
-          </article>
+    <section id="get">
+      <div class="inner split">
+        <div id="use-cases">
+          <p class="eyebrow">Get MyOwnMesh</p>
+          <h2>Start with two devices.</h2>
+          <p>Install the app on your computers or run just the daemon on a server. Join the same network, compare the verification codes and approve the connection.</p>
+          <a href="/download.html" class="forward">All downloads <span id="version-badge"></span> →</a>
         </div>
-      </div>
-    </section>
-
-    <section id="get" class="install">
-      <div class="inner">
-        <h2>Get it</h2>
-        <p class="section-lede">
-          The desktop app bundles the daemon, so a bare
-          <code>myownmesh</code> just opens it. Or grab a build straight off
-          the <a class="link" href="/download.html">downloads page</a>:
-        </p>
-        <div class="get-row">
-          <a class="dl-btn dl-btn-primary" href="/download.html"><span class="dl-btn-title">macOS</span><span class="dl-btn-file">.dmg</span></a>
-          <a class="dl-btn" href="/download.html"><span class="dl-btn-title">Windows</span><span class="dl-btn-file">.msi · .exe</span></a>
-          <a class="dl-btn" href="/download.html"><span class="dl-btn-title">Linux</span><span class="dl-btn-file">.deb · .AppImage</span></a>
-          <a class="dl-btn" href="/download.html"><span class="dl-btn-title">Raspberry Pi</span><span class="dl-btn-file">arm64</span></a>
-        </div>
-        <p class="section-lede">Prefer the terminal? One line installs the daemon and the app:</p>
-        <div class="install-tabs" role="tablist" aria-label="Install platform">
-          <button type="button" class="tab" data-os="unix" role="tab">macOS / Linux</button>
-          <button type="button" class="tab" data-os="windows" role="tab">Windows</button>
-          <button type="button" class="tab" data-os="source" role="tab">From source</button>
+        <div>
+          <h3>Install from the terminal</h3>
+          <p>The installers fetch the latest release. To try hybrid TLS ahead of a release, build the daemon from source on both devices.</p>
+          <div id="source" class="install-tabs" role="group" aria-label="Install platform">
+          <button type="button" class="tab active" data-os="unix" aria-pressed="true">macOS / Linux</button>
+          <button type="button" class="tab" data-os="windows" aria-pressed="false">Windows</button>
+          <button type="button" class="tab" data-os="source" aria-pressed="false">From source</button>
         </div>
         <div data-os="unix" class="install-snippet active">
           <pre><code><span class="c"># macOS / Linux</span>
@@ -259,244 +169,82 @@ irm https://myownmesh.net/install.ps1 | iex</code></pre>
           <pre><code><span class="c"># From source — needs cargo (https://rustup.rs)</span>
 git clone https://github.com/mrjeeves/MyOwnMesh
 cd MyOwnMesh
-cargo install --path crates/myownmesh</code></pre>
-          <button type="button" class="copy-btn" data-copy="git clone https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --path crates/myownmesh" aria-label="Copy install commands">Copy</button>
+cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
+          <button type="button" class="copy-btn" data-copy="git clone https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy install commands">Copy</button>
+          <p class="release-note">This builds the daemon. <a href="https://github.com/mrjeeves/MyOwnMesh#2-run-the-desktop-gui">Run the desktop GUI from source ↗</a></p>
+        </div>
         </div>
       </div>
     </section>
 
-    <section id="use-cases" class="use-cases">
+    <section id="embed">
       <div class="inner">
-        <h2>What you build with it</h2>
-        <div class="use-grid">
-          <article class="use">
-            <div class="use-tag">case 1</div>
-            <h3>One app across every device you own</h3>
-            <p>Phone, laptop, workstation, a Pi in the closet — same network ID, all sharing work and state directly. No account, no broker. The devices <em>are</em> the service.</p>
-          </article>
-          <article class="use">
-            <div class="use-tag">case 2</div>
-            <h3>P2P inside your own Rust app</h3>
-            <p>Add <code>myownmesh-core</code>, define your message types, and your app's devices talk to each other in ~15 lines. No GUI, no Tauri — a narrow library surface.</p>
-          </article>
-          <article class="use">
-            <div class="use-tag">case 3</div>
-            <h3>A headless fleet of Pis</h3>
-            <p>One static binary, <code>linux-aarch64</code> included. Drive the whole fleet from a single desktop GUI over each daemon's local control socket.</p>
-          </article>
-        </div>
-      </div>
-    </section>
+        <p class="eyebrow">For developers</p>
+        <h2>Embed the mesh in Rust.</h2>
+        <p class="section-lede">Give your app a device identity, typed channels and RPC. Pin the core and both Cargo patches to the same revision in your workspace root. This example requires hybrid TLS, so this device refuses connections from older peers.</p>
+        <div class="sources">
+                    <div>
+            <strong>Cargo.toml</strong>
+            <button type="button" class="copy-btn" data-source="sample-0" aria-label="Copy Cargo.toml">Copy</button>
+            <pre><code id="sample-0">[dependencies]
+myownmesh-core = { git = "https://github.com/mrjeeves/MyOwnMesh", rev = "e0f7b1f2c5b0" }
+tokio = { version = "1", features = ["full"] }
 
-    <section id="selfhost" class="how">
-      <div class="inner">
-        <h2>Run the whole thing yourself</h2>
-        <p class="section-lede">
-          A fresh install connects on the project's reference servers, so it just works. But none of it is infrastructure you're stuck with — every piece is the same binary, ready to host. Flip it on and the fleet finds it.
-        </p>
-        <div class="term">
-          <div class="term-bar">
-            <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
-            <span class="term-cap">your box, hosting the mesh's plumbing</span>
+[patch.crates-io]
+interceptor = { git = "https://github.com/mrjeeves/MyOwnMesh", rev = "e0f7b1f2c5b0" }
+webrtc-util = { git = "https://github.com/mrjeeves/MyOwnMesh", rev = "e0f7b1f2c5b0" }</code></pre>
           </div>
-<div class="term-body"><span class="p">$</span> <span class="cmd">myownmesh ctl services status</span>
-signaling  <span class="on">●</span> running   <span class="v">:4848</span>    3 peers
-turn       <span class="on">●</span> running   <span class="v">:3478</span>    STUN + TURN <span class="dim">(STUN folds in)</span>
-relay      <span class="on">●</span> running            2 networks</div>
-        </div>
-        <div class="how-grid" style="margin-top:0.85rem">
-          <article class="how-card">
-            <div class="how-step">⌁</div>
-            <h3>Be your own discovery</h3>
-            <p>The signaling role is a rendezvous relay your peers use in place of the default. <code>myownmesh install caddy your-domain</code> wraps it in auto-renewing TLS for <code>wss://</code>.</p>
-          </article>
-          <article class="how-card">
-            <div class="how-step">⌁</div>
-            <h3>Be your own NAT traversal</h3>
-            <p>Turn on TURN and you've got STUN + TURN on one port for the peers that can't go direct. Enable both and it just runs the one — nothing to wire up.</p>
-          </article>
-          <article class="how-card">
-            <div class="how-step">⌁</div>
-            <h3>Anywhere — same mesh</h3>
-            <p>On a LAN, riding a tailnet, or out on a public domain: peers connect the same encrypted way, direct or relayed. Same security wherever you put it.</p>
-          </article>
-          <article class="how-card">
-            <div class="how-step">⌁</div>
-            <h3>The fleet self-discovers it</h3>
-            <p>Hosts advertise the roles they offer, so peers find your relay and STUN/TURN on their own — no URLs to hand out. Run a network on infrastructure only you own.</p>
-          </article>
-        </div>
-        <div class="cta-row" style="margin-top:1.25rem">
-          <a class="btn primary" href="/self-host.html">The step-by-step self-hosting guide →</a>
-        </div>
-      </div>
-    </section>
+          <div>
+            <strong>src/main.rs</strong>
+            <button type="button" class="copy-btn" data-source="sample-1" aria-label="Copy src/main.rs">Copy</button>
+            <pre><code id="sample-1">use myownmesh_core::{Mesh, MeshConfig, NetworkConfig};
 
-    <section id="how" class="how">
-      <div class="inner">
-        <h2>How it works</h2>
-        <div class="how-grid">
-          <article class="how-card">
-            <div class="how-step">1</div>
-            <h3>The LAN finds your peers first</h3>
-            <p>Peers advertise <code>_myownmesh._tcp.local.</code> and browse for their room right on the local network — DNS-SD, pure Rust, no Avahi. Beyond the LAN, a room handle on your relay (or ours) makes the introductions. Both run at once; duplicates get deduped.</p>
-          </article>
-          <article class="how-card">
-            <div class="how-step">2</div>
-            <h3>WebRTC carries the bytes</h3>
-            <p>Peers hand off to a DTLS-secured data channel — direct when NAT allows, STUN/TURN-assisted when it doesn't. The relay never sees your traffic.</p>
-          </article>
-          <article class="how-card">
-            <div class="how-step">3</div>
-            <h3>ed25519 proves it's them</h3>
-            <p>A signed nonce exchange plus a short confirmation code authenticates each peer; approved peers persist in a roster. The signatures establish trust — not the relay.</p>
-          </article>
-          <article class="how-card">
-            <div class="how-step">4</div>
-            <h3>It heals itself, fast</h3>
-            <p>A seven-tier ladder takes the cheapest recovery for each failure. Close the lid and reopen — it spots the resume, redials, and you're back among your peers in seconds.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="embed" class="embed">
-      <div class="inner">
-        <h2>Embed in your Rust app</h2>
-        <p class="section-lede">
-          Pull the crates as git dependencies pinned to a release tag — your app's devices are meshed in about fifteen lines.
-        </p>
-<pre><code><span class="c">[dependencies]</span>
-myownmesh-core      = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "<span class="js-dep-tag">v0.2.30</span>" }
-myownmesh-signaling = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "<span class="js-dep-tag">v0.2.30</span>" }
-tokio = { version = "1", features = ["full"] }</code></pre>
-<pre><code>let mesh = Mesh::open(MeshConfig::load().unwrap_or_default()).await?;
-
-let net = mesh.join(NetworkConfig::from_network_id("home", "my-cool-mesh")).await?;
-
-let _signaling = myownmesh_core::engine::attach_signaling(&amp;net.state());  <span class="c">// Nostr + mDNS</span>
-
-let mut events = mesh.events();
-while let Ok(event) = events.recv().await {
-    println!("{event:?}");          <span class="c">// peers join, messages arrive</span>
+#[tokio::main]
+async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    let mesh = Mesh::open(MeshConfig::load().unwrap_or_default()).await?;
+    let mut config = NetworkConfig::from_network_id("home", "home-studio");
+    config.require_hybrid = true; // Only accept hybrid data links.
+    let mut events = mesh.events();
+    let net = mesh.join(config).await?;
+    let _signaling = myownmesh_core::engine::attach_signaling(&amp;net.state());
+    while let Ok(event) = events.recv().await {
+        println!("{event:?}");
+    }
+    Ok(())
 }</code></pre>
-        <p class="section-foot">
-          Typed <code>Channel&lt;T&gt;</code>, generic <code>Rpc</code>, the
-          approval workflow, and clean shutdown are in the
-          <a class="link" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/QUICKSTART.md">quickstart</a>.
-        </p>
-      </div>
-    </section>
-
-    <section class="personas">
-      <div class="inner">
-        <h2>One workspace, three personas</h2>
-        <div class="persona-grid">
-          <div class="persona">
-            <div class="persona-tag">bin</div>
-            <div class="persona-name"><code>myownmesh</code></div>
-            <div class="persona-desc">Headless daemon + CLI — what the installer drops on your PATH.</div>
-            <div class="persona-path">crates/myownmesh</div>
-          </div>
-          <div class="persona">
-            <div class="persona-tag">lib</div>
-            <div class="persona-name"><code>myownmesh-core</code></div>
-            <div class="persona-desc">The runtime, engine, and protocol — what you embed.</div>
-            <div class="persona-path">crates/myownmesh-core</div>
-          </div>
-          <div class="persona">
-            <div class="persona-tag">app</div>
-            <div class="persona-name"><code>myownmesh-gui</code></div>
-            <div class="persona-desc">Desktop app — Tauri + Svelte 5, a client of the daemon.</div>
-            <div class="persona-path">gui/</div>
           </div>
         </div>
+        <a class="forward" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/QUICKSTART.md">Read the Rust quick start ↗</a>
       </div>
     </section>
 
-    <section class="status">
+    <section id="docs">
       <div class="inner">
-        <h2>Where it's at</h2>
-        <div class="status-grid">
-          <div class="status-item">
-            <div class="status-label">Stage</div>
-            <div class="status-value"><span id="version-status">0.2.30</span> — alpha. Wire format and API may move; pin git tags.</div>
-          </div>
-          <div class="status-item">
-            <div class="status-label">Discovery</div>
-            <div class="status-value">mDNS/DNS-SD on by default beside the relay; LAN-local and air-gapped networks are first-class.</div>
-          </div>
-          <div class="status-item">
-            <div class="status-label">Self-hosting</div>
-            <div class="status-value">First-class — relay, signaling, STUN, and TURN all shippable today.</div>
-          </div>
-          <div class="status-item">
-            <div class="status-label">Next</div>
-            <div class="status-value">Transparent relay fallback and topology auto-election, building on the LAN and air-gap formation shipped in 0.2.26.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="docs" class="docs">
-      <div class="inner">
-        <h2>Docs</h2>
+        <p class="eyebrow">Documentation</p>
+        <h2>Under the hood</h2>
         <div class="doc-grid">
-          <a class="doc" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/QUICKSTART.md">
-            <div class="doc-name">QUICKSTART</div>
-            <div class="doc-desc">Embedder walkthrough — identity, networks, channels, RPC, shutdown.</div>
-          </a>
-          <a class="doc" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/SERVICES.md">
-            <div class="doc-name">SERVICES</div>
-            <div class="doc-desc">Host relay / signaling / STUN / TURN — a fully self-hosted network.</div>
-          </a>
-          <a class="doc" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/crates/myownmesh-signaling/README.md">
-            <div class="doc-name">SIGNALING</div>
-            <div class="doc-desc">The Nostr + mDNS/DNS-SD drivers — rooms, TXT records, the dedupe gate.</div>
-          </a>
-          <a class="doc" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/PROTOCOL.md">
-            <div class="doc-name">PROTOCOL</div>
-            <div class="doc-desc">Wire-protocol reference — frames, handshake, message types.</div>
-          </a>
-          <a class="doc" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/NETWORK-TYPES.md">
-            <div class="doc-name">NETWORK-TYPES</div>
-            <div class="doc-desc">Open vs closed — role tiers, signed transitions, split + recovery.</div>
-          </a>
-          <a class="doc" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/ARCHITECTURE.md">
-            <div class="doc-name">ARCHITECTURE</div>
-            <div class="doc-desc">Crate layout, trust model, persistent state.</div>
-          </a>
-          <a class="doc" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/CONNECTION-ENGINE.md">
-            <div class="doc-name">CONNECTION-ENGINE</div>
-            <div class="doc-desc">The 7-tier reconnection ladder, every tunable, every edge case.</div>
-          </a>
+          <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/QUICKSTART.md"><strong>Quick start <span aria-hidden="true">↗</span></strong>Open a mesh, join a network and exchange typed messages.</a>
+          <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/CONNECTION-ENGINE.md#hybrid-data-channel-protection"><strong>Hybrid TLS <span aria-hidden="true">↗</span></strong>Follow negotiation, verification and recovery.</a>
+          <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/NETWORK-TYPES.md"><strong>Network types <span aria-hidden="true">↗</span></strong>Choose open, closed or silent discovery and membership.</a>
+          <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/SERVICES.md"><strong>Services <span aria-hidden="true">↗</span></strong>Configure signaling, STUN, TURN and forwarding.</a>
+          <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/crates/myownmesh-signaling/README.md"><strong>Discovery <span aria-hidden="true">↗</span></strong>See how mDNS and Nostr bring peers together.</a>
+          <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/PROTOCOL.md"><strong>Wire protocol <span aria-hidden="true">↗</span></strong>Explore the messages exchanged between devices.</a>
+          <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/ARCHITECTURE.md"><strong>Architecture <span aria-hidden="true">↗</span></strong>Trace the boundaries between the core, daemon and GUI.</a>
+          <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/NANOKVM.md"><strong>Embedded hardware <span aria-hidden="true">↗</span></strong>Build the daemon for small Linux appliances.</a>
         </div>
       </div>
     </section>
   </main>
-
   <footer class="foot">
     <div class="foot-inner">
-      <div class="foot-brand">
-        MyOwnMesh
-        <span class="foot-platforms">
-          <code>linux-x86_64</code> · <code>linux-aarch64</code> ·
-          <code>macos-aarch64</code> · <code>macos-x86_64</code> ·
-          <code>windows-x86_64</code> · embedded:
-          <code>riscv64</code> · <code>aarch64-musl</code>
-        </span>
-      </div>
-      <div class="foot-links">
-        <a href="/download.html">Download</a>
-        <a href="/self-host.html">Run your own</a>
-        <a href="https://github.com/mrjeeves/MyOwnMesh">GitHub</a>
-        <a href="https://github.com/mrjeeves/MyOwnMesh/releases">Releases</a>
-        <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/QUICKSTART.md">Quick start</a>
-        <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/LICENSE">MIT</a>
-      </div>
+      <a class="brand" href="/"><img width="30" height="30" src="/assets/mark.svg" alt="">MyOwnMesh</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/LICENSE">MIT License</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/releases">Releases</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/issues">Issues</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/CONTRIBUTING.md">Contribute</a>
+      <a href="/#get">Install</a>
     </div>
   </footer>
-
-  <script src="main.js?v=2" defer></script>
+  <script src="/main.js?v=3" defer></script>
 </body>
 </html>

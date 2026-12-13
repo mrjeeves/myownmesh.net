@@ -6,8 +6,10 @@ served by GitHub Pages at <https://myownmesh.net>.
 ```
 index.html    landing page
 download.html full downloads page (desktop bundles + headless daemon)
-styles.css    dark theme matching the desktop GUI
-main.js       install tabs, copy buttons, live version, download-button wiring
+self-host.html infrastructure guide and hosted services screenshot
+assets/       mesh artwork, social preview, desktop captures and local fonts
+styles.css    shared theme, navigation and responsive layouts
+main.js       desktop tour, install tabs, copy buttons and release downloads
 install.sh    one-line installer for macOS / Linux  (served at /install.sh)
 install.ps1   one-line installer for Windows         (served at /install.ps1)
 CNAME         custom domain
@@ -36,6 +38,12 @@ cp ../MyOwnMesh/scripts/install.ps1 install.ps1
 Other content is sourced from the main repo's `README.md` and `docs/` —
 keep it in sync when those change.
 
+## Refreshing the tour
+
+Serve the repo root over HTTP, for example with `python -m http.server 8000 --bind 127.0.0.1`. Check the three peer scenarios and four desktop views. The diagram uses CSS radio controls. The desktop tour uses the Svelte app from MyOwnMesh revision `e0f7b1f2c5b0` with sample devices supplied at the Tauri boundary. Keep the PNGs in sync with `docs/images/` in MyOwnMesh. Never capture real device identifiers or credentials for the public site.
+
+The installer and download links follow the latest release. The Rust snippet deliberately pins the core and both patches to one tested revision. When updating, verify that the release contains the hybrid handshake before changing the availability note or snippet. The typefaces are served locally with their OFL licenses in `assets/fonts/`.
+
 ## Deploying
 
 GitHub Pages serves the `main` branch root; every push to `main`
@@ -43,4 +51,3 @@ GitHub Pages serves the `main` branch root; every push to `main`
 deployment" run. If a deploy fails with GitHub's transient
 "Deployment failed, try again later", re-run it from the Actions tab —
 or merge any commit to `main` to kick a fresh one.
-
