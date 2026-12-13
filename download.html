@@ -39,13 +39,11 @@
         <div class="dl-eyebrow">Download</div>
         <h1>Download MyOwnMesh.</h1>
         <p class="lede">
-          Native desktop installers for macOS, Windows, Linux and
-          Raspberry Pi, the portable headless <code>myownmesh</code>
-          daemon for servers and Pi fleets, and one-line install
-          scripts. Free, MIT-licensed, alpha.
+          Choose a desktop installer for macOS, Windows, Linux or Raspberry Pi,
+          or run the headless daemon on a server or embedded device.
         </p>
         <p class="release-info" id="release-info"><a href="https://github.com/mrjeeves/MyOwnMesh/releases/latest">View the latest release ↗</a></p>
-        <p class="release-note">Looking for hybrid TLS? The v0.3.22 release uses classical DTLS. <a href="#source">Build from main</a> for hybrid data links.</p>
+        <p class="release-note"><a href="https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.0">New in v0.4.0</a> · Hybrid TLS starts automatically between upgraded devices. <a href="/#desktop">Check a link’s protection</a>.</p>
         <div class="suggested" id="suggested" hidden>
           <span class="suggested-label">Looks like you're on
             <span id="suggested-os">your computer</span> — we'd suggest:</span>
@@ -217,13 +215,8 @@
     <section class="dl-section">
       <div class="inner">
         <h2 id="build">Install from the command line</h2>
-        <p class="section-lede">Choose <strong>From source</strong> for the daemon on main. The other commands use the latest release.</p>
-        <p class="section-lede">
-          One command: detect the platform, pull the matching binaries
-          from GitHub Releases, verify the SHA-256, install the daemon
-          and the desktop GUI. The scripts are hosted right here on this
-          site.
-        </p>
+        <p class="section-lede">The installers verify SHA-256 and install the latest desktop app and daemon.
+          Choose <a class="link" href="#source">From source</a> to build the v0.4.0 daemon with Cargo.</p>
         <div id="source" class="install-tabs" role="group" aria-label="Install platform">
           <button type="button" class="tab active" data-os="unix" aria-pressed="true">macOS / Linux</button>
           <button type="button" class="tab" data-os="windows" aria-pressed="false">Windows</button>
@@ -241,10 +234,10 @@ irm https://myownmesh.net/install.ps1 | iex</code></pre>
         </div>
         <div data-os="source" class="install-snippet">
           <pre><code><span class="c"># From source — needs cargo (https://rustup.rs)</span>
-git clone https://github.com/mrjeeves/MyOwnMesh
+git clone --branch v0.4.0 https://github.com/mrjeeves/MyOwnMesh
 cd MyOwnMesh
 cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
-          <button type="button" class="copy-btn" data-copy="git clone https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy install commands">Copy</button>
+          <button type="button" class="copy-btn" data-copy="git clone --branch v0.4.0 https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy install commands">Copy</button>
           <p class="release-note">This builds the daemon. <a href="https://github.com/mrjeeves/MyOwnMesh#2-run-the-desktop-gui">Run the desktop GUI from source ↗</a></p>
         </div>
         <p class="section-foot">
@@ -266,9 +259,9 @@ cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
           <li><strong>Inspect each link.</strong> Select a device in the <a href="/#desktop">desktop map</a> to check its connection details.</li>
         </ul>
         <figure class="product-shot">
-          <a href="/assets/link.png"><img src="/assets/link.png" alt="Desktop build from main showing a sample network with a hybrid data link" width="1650" height="1005" loading="lazy"></a>
+          <a href="/assets/link.png"><img src="/assets/link.png" alt="MyOwnMesh desktop showing a sample network with a hybrid data link" width="1650" height="1005" loading="lazy"></a>
         </figure>
-        <p class="section-foot">Example network on the desktop build from main. <a class="link" href="/#desktop">Explore the desktop tour</a>.</p>
+        <p class="section-foot">Example network with sample devices. <a class="link" href="/#desktop">Explore the desktop tour</a>.</p>
         <p class="section-foot">
           New here? The
           <a class="link" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/QUICKSTART.md">quick start</a>

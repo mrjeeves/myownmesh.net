@@ -256,10 +256,10 @@ iex "&amp; { $(irm https://myownmesh.net/install.ps1) } -NoGui"</code></pre>
             </div>
             <div data-os="source" class="install-snippet">
               <pre><code><span class="c"># From source — needs cargo (https://rustup.rs)</span>
-git clone https://github.com/mrjeeves/MyOwnMesh
+git clone --branch v0.4.0 https://github.com/mrjeeves/MyOwnMesh
 cd MyOwnMesh
 cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
-              <button type="button" class="copy-btn" data-copy="git clone https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy build commands">Copy</button>
+              <button type="button" class="copy-btn" data-copy="git clone --branch v0.4.0 https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy build commands">Copy</button>
             </div>
             <p>
               Start the daemon in the foreground to confirm it runs; later we

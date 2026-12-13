@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MyOwnMesh · Private networking with hybrid post-quantum key exchange</title>
-  <meta name="description" content="Connect devices over WebRTC. Inspect each link, run your own relays or embed the Rust core. Explore hybrid key exchange with X25519 and ML-KEM-768 on main.">
+  <meta name="description" content="Connect devices over WebRTC. Inspect each link, run your own relays or embed the Rust core. MyOwnMesh v0.4.0 introduces hybrid key exchange with X25519 and ML-KEM-768.">
   <meta property="og:title" content="MyOwnMesh · A private mesh you control">
   <meta property="og:description" content="See how hybrid post-quantum key exchange protects mesh data between upgraded devices.">
   <meta property="og:type" content="website">
@@ -36,14 +36,14 @@
     <section class="intro">
       <div class="inner">
         <div class="pitch">
-          <a class="eyebrow announcement" href="https://github.com/mrjeeves/MyOwnMesh/pull/139"><i></i> New on main &nbsp; / &nbsp; Hybrid TLS <span aria-hidden="true">↗</span></a>
+          <a class="eyebrow announcement" href="https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.0"><i></i> New in v0.4.0 &nbsp; / &nbsp; Hybrid TLS <span aria-hidden="true">↗</span></a>
           <h1>Private mesh.<br><em>Post-quantum</em><br>key exchange.</h1>
           <p class="lead">Connect your devices directly, at home or across the internet. Upgraded peers combine X25519 and ML-KEM-768 to protect the data they exchange.</p>
           <div class="actions">
-            <a class="btn primary" href="#how">How it works <span aria-hidden="true">↓</span></a>
-            <a class="btn ghost" href="#get">Get MyOwnMesh</a>
+            <a class="btn primary" href="/download.html">Download MyOwnMesh</a>
+            <a class="btn ghost" href="#how">How it works <span aria-hidden="true">↓</span></a>
           </div>
-          <p class="release-note">Hybrid TLS is available <a href="#source">from source</a>. The v0.3.22 release uses classical DTLS.</p>
+          <p class="release-note">Prefer the terminal? <a href="#get">Install with one command</a>.</p>
         </div>
         <img class="hero-art" src="/assets/hybrid.svg" width="720" height="552" fetchpriority="high" alt="A laptop, desktop, server and phone around the two layers of the key exchange, ML-KEM-768 and X25519.">
       </div>
@@ -92,7 +92,7 @@
             <a id="view-full" href="/assets/link.png" target="_blank" rel="noopener">
               <img id="screen" src="/assets/link.png" alt="MyOwnMesh desktop showing the studio network and the Render peer’s hybrid TLS details" width="1650" height="1005" loading="lazy">
             </a>
-            <figcaption>Desktop build from main · Sample devices <a href="/assets/link.png" id="full-link" target="_blank" rel="noopener">Full size ↗</a></figcaption>
+            <figcaption>MyOwnMesh desktop · Sample devices <a href="/assets/link.png" id="full-link" target="_blank" rel="noopener">Full size ↗</a></figcaption>
           </figure>
         </div>
       </div>
@@ -149,7 +149,7 @@
         </div>
         <div>
           <h3>Install from the terminal</h3>
-          <p>The installers fetch the latest release. To try hybrid TLS ahead of a release, build the daemon from source on both devices.</p>
+          <p>The installers fetch the latest release. Install v0.4.0 or later on both devices for automatic hybrid TLS. Older peers can still connect by default.</p>
           <div id="source" class="install-tabs" role="group" aria-label="Install platform">
           <button type="button" class="tab active" data-os="unix" aria-pressed="true">macOS / Linux</button>
           <button type="button" class="tab" data-os="windows" aria-pressed="false">Windows</button>
@@ -167,10 +167,10 @@ irm https://myownmesh.net/install.ps1 | iex</code></pre>
         </div>
         <div data-os="source" class="install-snippet">
           <pre><code><span class="c"># From source — needs cargo (https://rustup.rs)</span>
-git clone https://github.com/mrjeeves/MyOwnMesh
+git clone --branch v0.4.0 https://github.com/mrjeeves/MyOwnMesh
 cd MyOwnMesh
 cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
-          <button type="button" class="copy-btn" data-copy="git clone https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy install commands">Copy</button>
+          <button type="button" class="copy-btn" data-copy="git clone --branch v0.4.0 https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy install commands">Copy</button>
           <p class="release-note">This builds the daemon. <a href="https://github.com/mrjeeves/MyOwnMesh#2-run-the-desktop-gui">Run the desktop GUI from source ↗</a></p>
         </div>
         </div>
@@ -181,18 +181,18 @@ cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
       <div class="inner">
         <p class="eyebrow">For developers</p>
         <h2>Embed the mesh in Rust.</h2>
-        <p class="section-lede">Give your app a device identity, typed channels and RPC. Pin the core and both Cargo patches to the same revision in your workspace root. This example requires hybrid TLS, so this device refuses connections from older peers.</p>
+        <p class="section-lede">Give your app a device identity, typed channels and RPC. Use the same release tag for the core and both WebRTC patches. Put the patch table in your workspace root. This example requires hybrid TLS, so this device refuses connections from older peers.</p>
         <div class="sources">
                     <div>
             <strong>Cargo.toml</strong>
             <button type="button" class="copy-btn" data-source="sample-0" aria-label="Copy Cargo.toml">Copy</button>
             <pre><code id="sample-0">[dependencies]
-myownmesh-core = { git = "https://github.com/mrjeeves/MyOwnMesh", rev = "e0f7b1f2c5b0" }
+myownmesh-core = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.0" }
 tokio = { version = "1", features = ["full"] }
 
 [patch.crates-io]
-interceptor = { git = "https://github.com/mrjeeves/MyOwnMesh", rev = "e0f7b1f2c5b0" }
-webrtc-util = { git = "https://github.com/mrjeeves/MyOwnMesh", rev = "e0f7b1f2c5b0" }</code></pre>
+interceptor = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.0" }
+webrtc-util = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.0" }</code></pre>
           </div>
           <div>
             <strong>src/main.rs</strong>

@@ -40,9 +40,9 @@ keep it in sync when those change.
 
 ## Refreshing the tour
 
-Serve the repo root over HTTP, for example with `python -m http.server 8000 --bind 127.0.0.1`. Check the three peer scenarios and four desktop views. The diagram uses CSS radio controls. The desktop tour uses the Svelte app from MyOwnMesh revision `e0f7b1f2c5b0` with sample devices supplied at the Tauri boundary. Keep the PNGs in sync with `docs/images/` in MyOwnMesh. Never capture real device identifiers or credentials for the public site.
+Serve the repo root over HTTP, for example with `python -m http.server 8000 --bind 127.0.0.1`. Check the three peer scenarios and four desktop views. The diagram uses CSS radio controls. The desktop tour uses the Svelte UI shipped in MyOwnMesh v0.4.0 with sample devices supplied at the Tauri boundary. Keep the PNGs in sync with `docs/images/` in MyOwnMesh. Never capture real device identifiers or credentials for the public site.
 
-The installer and download links follow the latest release. The Rust snippet deliberately pins the core and both patches to one tested revision. When updating, verify that the release contains the hybrid handshake before changing the availability note or snippet. The typefaces are served locally with their OFL licenses in `assets/fonts/`.
+The installer and download links follow the latest release. The release announcement links to [v0.4.0](https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.0), which introduced hybrid TLS. The source commands and Rust example pin that tag. Update the visible commands and copy buttons together when changing the example version. The typefaces are served locally with their OFL licenses in `assets/fonts/`.
 
 ## Deploying
 
