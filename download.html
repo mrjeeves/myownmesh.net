@@ -5,29 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Download MyOwnMesh — desktop app &amp; headless daemon</title>
   <meta name="description" content="Native installers for macOS, Windows, Linux and Raspberry Pi, plus the portable myownmesh daemon binary and one-line install scripts. Free and MIT-licensed." />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=6">
+  <meta name="theme-color" content="#090b15">
+  <meta property="og:image" content="https://myownmesh.net/assets/preview.png">
+  <meta property="og:image:alt" content="MyOwnMesh pairs X25519 and ML-KEM-768 for hybrid key exchange">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:title" content="Download MyOwnMesh" />
   <meta property="og:description" content="Desktop installers for macOS, Windows, Linux and Raspberry Pi, the portable headless daemon, and one-line install scripts." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://myownmesh.net/download.html" />
-  <meta name="theme-color" content="#0f0f0f" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/">MyOwnMesh</a>
-      <nav class="topnav">
-        <a href="/#install">Install</a>
-        <a href="/download.html" aria-current="page">Download</a>
+      <a class="brand" href="/"><img width="33" height="33" src="/assets/mark.svg" alt="">MyOwnMesh</a>
+      <nav aria-label="Main" class="topnav">
         <a href="/#how">How it works</a>
+        <a href="/#desktop">Desktop</a>
+        <a href="/self-host.html">Self-host</a>
+        <a href="/#embed">Rust</a>
         <a href="/#docs">Docs</a>
-        <a class="gh" href="https://github.com/mrjeeves/MyOwnMesh" aria-label="GitHub repository">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.6.1-3.3 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 3 .1 3.3.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.4 5.9.4.4.8 1.1.8 2.3v3.4c0 .3.2.7.8.6A12 12 0 0 0 12 .5"/>
-          </svg>
-          <span>GitHub</span>
-        </a>
       </nav>
+      <a class="repo" href="https://github.com/mrjeeves/MyOwnMesh">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="nav-get" aria-current="page" href="/download.html">Download</a>
     </div>
   </header>
 
@@ -35,14 +37,13 @@
     <section class="dl-head">
       <div class="inner">
         <div class="dl-eyebrow">Download</div>
-        <h1>Get MyOwnMesh on every device.</h1>
+        <h1>Download MyOwnMesh.</h1>
         <p class="lede">
-          Native desktop installers for macOS, Windows, Linux and
-          Raspberry Pi, the portable headless <code>myownmesh</code>
-          daemon for servers and Pi fleets, and one-line install
-          scripts. Free, MIT-licensed, alpha.
+          Choose a desktop installer for macOS, Windows, Linux or Raspberry Pi,
+          or run the headless daemon on a server or embedded device.
         </p>
-        <p class="release-info" id="release-info">Loading the latest release…</p>
+        <p class="release-info" id="release-info"><a href="https://github.com/mrjeeves/MyOwnMesh/releases/latest">View the latest release ↗</a></p>
+        <p class="release-note"><a href="https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.0">New in v0.4.0</a> · Hybrid TLS starts automatically between upgraded devices. <a href="/#desktop">Check a link’s protection</a>.</p>
         <div class="suggested" id="suggested" hidden>
           <span class="suggested-label">Looks like you're on
             <span id="suggested-os">your computer</span> — we'd suggest:</span>
@@ -161,10 +162,8 @@
       <div class="inner">
         <h2>Headless daemon</h2>
         <p class="section-lede">
-          Just the <code>myownmesh</code> daemon and CLI — one static
-          binary, no GUI. Built for servers and Pi fleets you drive from
-          another machine's desktop app. This is exactly what the
-          one-line installer drops on your <code>PATH</code>.
+          Just the <code>myownmesh</code> daemon and CLI — one
+          binary for a server, Pi or embedded board. Choose the archive for your device.
         </p>
         <article class="dl-platform">
           <div class="dl-row">
@@ -196,12 +195,16 @@
               <span class="dl-btn-title">Embedded · aarch64 (musl)</span>
               <span class="dl-btn-file">.tar.gz · static musl</span>
             </a>
+            <a class="dl-btn" data-asset-pattern="myownmesh-linux-armv7-musl\.tar\.gz$" href="https://github.com/mrjeeves/MyOwnMesh/releases/latest">
+              <span class="dl-btn-title">Embedded · ARMv7 (musl)</span>
+              <span class="dl-btn-file">.tar.gz · static musl</span>
+            </a>
           </div>
           <p class="dl-tip">
             Each archive ships a matching <code>.sha256</code> sidecar on
             the <a class="link" href="https://github.com/mrjeeves/MyOwnMesh/releases/latest">releases page</a>;
             verify with <code>sha256sum -c</code>. Unpack and put
-            <code>myownmesh</code> somewhere on your <code>PATH</code>. The two
+            <code>myownmesh</code> somewhere on your <code>PATH</code>. The three
             embedded tarballs are fully static, daemon-only builds for
             boards and appliances.
           </p>
@@ -211,17 +214,13 @@
 
     <section class="dl-section">
       <div class="inner">
-        <h2>Or install from the command line</h2>
-        <p class="section-lede">
-          One command: detect the platform, pull the matching binaries
-          from GitHub Releases, verify the SHA-256, install the daemon
-          and the desktop GUI. The scripts are hosted right here on this
-          site.
-        </p>
-        <div class="install-tabs" role="tablist" aria-label="Install platform">
-          <button type="button" class="tab" data-os="unix" role="tab">macOS / Linux</button>
-          <button type="button" class="tab" data-os="windows" role="tab">Windows</button>
-          <button type="button" class="tab" data-os="source" role="tab">From source</button>
+        <h2 id="build">Install from the command line</h2>
+        <p class="section-lede">The installers verify SHA-256 and install the latest desktop app and daemon.
+          Choose <a class="link" href="#source">From source</a> to build the v0.4.0 daemon with Cargo.</p>
+        <div id="source" class="install-tabs" role="group" aria-label="Install platform">
+          <button type="button" class="tab active" data-os="unix" aria-pressed="true">macOS / Linux</button>
+          <button type="button" class="tab" data-os="windows" aria-pressed="false">Windows</button>
+          <button type="button" class="tab" data-os="source" aria-pressed="false">From source</button>
         </div>
         <div data-os="unix" class="install-snippet active">
           <pre><code><span class="c"># macOS / Linux</span>
@@ -235,10 +234,11 @@ irm https://myownmesh.net/install.ps1 | iex</code></pre>
         </div>
         <div data-os="source" class="install-snippet">
           <pre><code><span class="c"># From source — needs cargo (https://rustup.rs)</span>
-git clone https://github.com/mrjeeves/MyOwnMesh
+git clone --branch v0.4.0 https://github.com/mrjeeves/MyOwnMesh
 cd MyOwnMesh
-cargo install --path crates/myownmesh         <span class="c"># myownmesh on $PATH via ~/.cargo/bin</span></code></pre>
-          <button type="button" class="copy-btn" data-copy="git clone https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --path crates/myownmesh" aria-label="Copy install commands">Copy</button>
+cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
+          <button type="button" class="copy-btn" data-copy="git clone --branch v0.4.0 https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy install commands">Copy</button>
+          <p class="release-note">This builds the daemon. <a href="https://github.com/mrjeeves/MyOwnMesh#2-run-the-desktop-gui">Run the desktop GUI from source ↗</a></p>
         </div>
         <p class="section-foot">
           Add <code>-s -- --serve</code> (shell) or <code>-Serve</code>
@@ -255,9 +255,13 @@ cargo install --path crates/myownmesh         <span class="c"># myownmesh on $PA
         <ul class="dl-next">
           <li><strong>Open a new terminal</strong> so the updated <code>PATH</code> takes effect.</li>
           <li><strong>Run it.</strong> <code>myownmesh</code> opens the desktop GUI; <code>myownmesh serve</code> runs the daemon in the foreground on a headless box.</li>
-          <li><strong>Join a network.</strong> Devices on the same <em>network ID</em> find each other through public Nostr relays, then talk over encrypted WebRTC — no server you run.</li>
-          <li><strong>Forget about it.</strong> The daemon self-updates against the release feed (package-manager installs defer to the package manager).</li>
+          <li><strong>Join a network.</strong> Use the same network ID on both devices. Compare verification codes before approving the connection.</li>
+          <li><strong>Inspect each link.</strong> Select a device in the <a href="/#desktop">desktop map</a> to check its connection details.</li>
         </ul>
+        <figure class="product-shot">
+          <a href="/assets/link.png"><img src="/assets/link.png" alt="MyOwnMesh desktop showing a sample network with a hybrid data link" width="1650" height="1005" loading="lazy"></a>
+        </figure>
+        <p class="section-foot">Example network with sample devices. <a class="link" href="/#desktop">Explore the desktop tour</a>.</p>
         <p class="section-foot">
           New here? The
           <a class="link" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/QUICKSTART.md">quick start</a>
@@ -271,24 +275,14 @@ cargo install --path crates/myownmesh         <span class="c"># myownmesh on $PA
 
   <footer class="foot">
     <div class="foot-inner">
-      <div class="foot-brand">
-        MyOwnMesh
-        <span class="foot-platforms">
-          <code>linux-x86_64</code> · <code>linux-aarch64</code> ·
-          <code>macos-aarch64</code> · <code>macos-x86_64</code> ·
-          <code>windows-x86_64</code>
-        </span>
-      </div>
-      <div class="foot-links">
-        <a href="/">Home</a>
-        <a href="/download.html">Download</a>
-        <a href="https://github.com/mrjeeves/MyOwnMesh">GitHub</a>
-        <a href="https://github.com/mrjeeves/MyOwnMesh/releases">Releases</a>
-        <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/LICENSE">MIT</a>
-      </div>
+      <a class="brand" href="/"><img width="30" height="30" src="/assets/mark.svg" alt="">MyOwnMesh</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/LICENSE">MIT License</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/releases">Releases</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/issues">Issues</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/CONTRIBUTING.md">Contribute</a>
+      <a href="/#get">Install</a>
     </div>
   </footer>
-
-  <script src="main.js?v=2" defer></script>
+  <script src="/main.js?v=3" defer></script>
 </body>
 </html>

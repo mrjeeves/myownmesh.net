@@ -1,13 +1,5 @@
-/* MyOwnMesh site — shared script for the landing page and the download
-   page. On load it pulls the latest GitHub release and then, depending
-   on which elements are present:
-     - index.html: stamps the tag into the version badge, status line,
-       and embed snippet (the hardcoded markup is the offline fallback);
-     - download.html: points each download button at the matching
-       release asset, fills the "latest release" line, and suggests a
-       build for the visitor's platform.
-   Every wiring function is a no-op when its target elements are absent,
-   so the same file drives both pages. */
+/* Shared by all three pages. Keep the download and GitHub fallback links
+   usable without JavaScript or a successful release API response. */
 
 (function () {
   const REPO = 'mrjeeves/MyOwnMesh';
@@ -26,7 +18,7 @@
       tabs.forEach((t) => {
         const on = t.dataset.os === os;
         t.classList.toggle('active', on);
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       panels.forEach((p) => {
         p.classList.toggle('active', p.dataset.os === os);
@@ -37,7 +29,11 @@
       || navigator.platform
       || navigator.userAgent
       || '';
-    activate(/win/i.test(ua) ? 'windows' : 'unix');
+    const defaultOs = /win/i.test(ua) ? 'windows' : 'unix';
+    activate(location.hash === '#source' ? 'source' : defaultOs);
+    document.querySelectorAll('a[href="#source"]').forEach(link => {
+      link.addEventListener('click', () => activate('source'));
+    });
 
     tabs.forEach((t) => {
       t.addEventListener('click', () => activate(t.dataset.os));
@@ -45,14 +41,14 @@
   }
 
   // ---------- copy buttons ----------
-  // Each button carries the exact command in data-copy, so we copy a
-  // clean one-liner rather than scraping the comment line out of the
+  // Buttons carry data-copy or point at a code block with data-source. Copy a
+  // clean command without the explanatory comment above it in the
   // <pre>. Falls back to a hidden textarea when the async clipboard API
   // is unavailable (insecure context, older browsers).
   function wireCopyButtons() {
     document.querySelectorAll('.copy-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        const text = btn.dataset.copy || '';
+        const text = btn.dataset.copy || document.getElementById(btn.dataset.source)?.textContent;
         if (!text) return;
         let ok = false;
         try {
@@ -71,7 +67,7 @@
         }
         const label = btn.dataset.label || btn.textContent;
         btn.dataset.label = label;
-        btn.textContent = ok ? 'Copied' : 'Press ⌘C';
+        btn.textContent = ok ? 'Copied' : 'Select text to copy';
         btn.classList.add('copied');
         clearTimeout(btn._copyTimer);
         btn._copyTimer = setTimeout(() => {
@@ -79,6 +75,30 @@
           btn.classList.remove('copied');
         }, 1500);
       });
+    });
+  }
+
+  function wireTour() {
+    const image = document.getElementById('screen');
+    if (!image) return;
+    const descriptions = {
+      'link': 'Studio network with the Render peer showing Hybrid TLS, X25519 and ML-KEM-768.',
+      'require-hybrid': 'Connection policy with Require hybrid TLS for data checked and Auto-approve turned off.',
+      'connections': 'Connections table listing authentication and example round-trip times for five peers.',
+      'services': 'Services panel with the mesh node and signaling relay running on the same device.'
+    };
+    const buttons = document.querySelectorAll('[data-view]');
+    function show(button) {
+      const name = button.dataset.view;
+      for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+      image.src = '/assets/' + name + '.png';
+      image.alt = descriptions[name];
+      document.getElementById('view-full').href = image.src;
+      document.getElementById('full-link').href = image.src;
+    }
+    buttons.forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.view === 'link'));
+      button.addEventListener('click', () => show(button));
     });
   }
 
@@ -149,7 +169,11 @@
     }
     const tag = release.tag.charAt(0) === 'v' ? release.tag : `v${release.tag}`;
     const date = fmtDate(release.published);
-    el.innerHTML = `Latest release: <a class="link" href="${release.htmlUrl}">${tag}</a>${date ? ` · ${date}` : ''}`;
+    const link = document.createElement('a');
+    link.className = 'link';
+    link.href = LATEST_PAGE;
+    link.textContent = tag;
+    el.replaceChildren('Latest release ', link, date ? ' · ' + date : '');
   }
 
   // Pick a sensible default build for the visitor and reveal the
@@ -190,25 +214,6 @@
     box.hidden = false;
   }
 
-  // ---------- live version stamp ----------
-  // tag_name arrives as "v0.1.3". The badge and embed snippet keep the
-  // leading "v"; the status line uses the bare number to match its copy.
-  function stampVersion(tagName) {
-    if (!tagName) return;
-    const withV = tagName.charAt(0) === 'v' ? tagName : `v${tagName}`;
-    const bare = withV.replace(/^v/, '');
-
-    const badge = document.getElementById('version-badge');
-    if (badge) badge.textContent = withV;
-
-    const status = document.getElementById('version-status');
-    if (status) status.textContent = bare;
-
-    document.querySelectorAll('.js-dep-tag').forEach((el) => {
-      el.textContent = withV;
-    });
-  }
-
   async function fetchLatest() {
     try {
       const res = await fetch(API, {
@@ -216,7 +221,8 @@
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const r = await res.json();
-      stampVersion(r.tag_name);
+      const badge = document.getElementById('version-badge');
+      if (badge) badge.textContent = r.tag_name;
 
       const assets = {};
       for (const a of r.assets || []) assets[a.name] = a.browser_download_url;
@@ -230,14 +236,14 @@
       showReleaseInfo(release);
       setSuggested(release);
     } catch (err) {
-      // Network failure, rate limit, etc. index.html keeps its hardcoded
-      // version; download.html falls back to the releases-page links.
+      // Keep links to GitHub if the API is offline or rate-limited.
       console.warn('[myownmesh.net] could not load latest release:', err);
       showReleaseInfo(null);
     }
   }
 
   // ---------- boot ----------
+  wireTour();
   wireInstallTabs();
   wireCopyButtons();
   fetchLatest();

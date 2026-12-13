@@ -5,15 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Run your own — be your own signal / STUN / TURN layer · MyOwnMesh</title>
   <meta name="description" content="Server mode, step by step. The same myownmesh binary hosts your signaling relay, STUN, and TURN — so a network can run on plumbing only you own. No Google STUN, no Cloudflare TURN, no public relay." />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=6">
+  <meta name="theme-color" content="#090b15">
+  <meta property="og:image" content="https://myownmesh.net/assets/preview.png">
+  <meta property="og:image:alt" content="MyOwnMesh pairs X25519 and ML-KEM-768 for hybrid key exchange">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:title" content="Run MyOwnMesh in server mode — your own signal / STUN / TURN layer" />
   <meta property="og:description" content="A step-by-step guide to hosting the mesh's plumbing yourself: signaling, STUN, and TURN, all from the one binary you already have." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://myownmesh.net/self-host.html" />
-  <meta name="theme-color" content="#0f0f0f" />
   <style>
     /* Self-host guide — page-specific components layered on styles.css.
-       Base tokens, .term, .how-card, .btn, .badge, .doc, .copy-btn all
+       Base tokens, .term, .how-card, .btn, .badge and .copy-btn
        come from the shared stylesheet; only the step/matrix/callout
        primitives are new and live here so the page stays self-contained. */
     .guide-toc {
@@ -27,7 +32,7 @@
     .guide-toc a:hover { border-color: var(--border-chip-hover); color: var(--text-strong); }
 
     /* Numbered steps */
-    .step { display: grid; grid-template-columns: 2rem 1fr; gap: 0.95rem; position: relative; }
+    .step { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.95rem; position: relative; }
     .step + .step { margin-top: 1.6rem; }
     .step-n {
       font-family: var(--mono); font-size: 0.85rem; font-weight: 600;
@@ -35,6 +40,7 @@
       border: 1px solid var(--accent-soft-border); border-radius: 8px;
       width: 2rem; height: 2rem; display: grid; place-items: center; line-height: 1;
     }
+    .step-body, .kv, .how-card, .status-item { overflow-wrap: anywhere; }
     .step-body h3 {
       font-size: 1.05rem; font-weight: 600; color: var(--text-strong);
       margin-bottom: 0.5rem; letter-spacing: -0.01em;
@@ -86,7 +92,7 @@
     .callout.warn .co-label { color: #c8a24a; }
 
     /* Reference key/value rows */
-    .kv { display: grid; grid-template-columns: 220px 1fr; gap: 0.4rem 1.25rem; }
+    .kv { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0.4rem 1.25rem; }
     @media (max-width: 680px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 0.6rem; } }
     .kv dt { font-family: var(--mono); font-size: 0.78rem; color: var(--accent-bright); }
     .kv dd { color: var(--text-mute); font-size: 0.88rem; margin: 0; line-height: 1.5; }
@@ -99,20 +105,16 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand"><a href="/" style="color:inherit">MyOwnMesh</a></div>
-      <nav class="topnav">
-        <a href="/download.html">Download</a>
-        <a href="/#get">Install</a>
-        <a href="/self-host.html">Run your own</a>
+      <a class="brand" href="/"><img width="33" height="33" src="/assets/mark.svg" alt="">MyOwnMesh</a>
+      <nav aria-label="Main" class="topnav">
         <a href="/#how">How it works</a>
+        <a href="/#desktop">Desktop</a>
+        <a aria-current="page" href="/self-host.html">Self-host</a>
+        <a href="/#embed">Rust</a>
         <a href="/#docs">Docs</a>
-        <a class="gh" href="https://github.com/mrjeeves/MyOwnMesh" aria-label="GitHub repository">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.6.1-3.3 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 3 .1 3.3.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.4 5.9.4.4.8 1.1.8 2.3v3.4c0 .3.2.7.8.6A12 12 0 0 0 12 .5"/>
-          </svg>
-          <span>GitHub</span>
-        </a>
       </nav>
+      <a class="repo" href="https://github.com/mrjeeves/MyOwnMesh">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="nav-get" href="/download.html">Download</a>
     </div>
   </header>
 
@@ -120,16 +122,13 @@
     <section class="dl-head">
       <div class="inner">
         <div class="dl-eyebrow">Server mode · self-hosting guide</div>
-        <h1>Be your own signal, STUN&nbsp;&amp; TURN layer.</h1>
+        <h1>Run your own signaling, STUN and TURN.</h1>
         <p class="lede">
-          A fresh install leans on the project's reference servers, so it
-          just works. But none of that is infrastructure you're stuck with.
-          <em>Every piece of the plumbing is the same <code>myownmesh</code>
-          binary you already have</em> — flip it on and the fleet finds it.
-          This is the step-by-step for running your own.
+          The same daemon that connects your devices can host the services they use to find each other.
+          Start with one role or run an entire network on your own infrastructure.
         </p>
         <div class="badge-row">
-          <span class="badge"><span id="version-badge">v0.2.0</span> · alpha</span>
+          <a class="badge" href="/download.html">Downloads <span id="version-badge"></span> →</a>
           <span class="badge">signaling · STUN · TURN · relay</span>
           <span class="badge">no public infra required</span>
         </div>
@@ -157,6 +156,13 @@
           serves every network this device is on, plus any outside client you
           point at it.
         </p>
+
+        <figure class="product-shot">
+          <a href="/assets/services.png"><img src="/assets/services.png" width="1470" height="1043" alt="Sample MyOwnMesh Services panel running a mesh node and a signaling relay." loading="lazy"></a>
+        </figure>
+        <p class="section-lede">In this example, one device participates in three networks and hosts signaling.
+          TURN preserves the protection the two endpoints negotiate. A mesh forwarder can read routed messages
+          because each hop has its own keys. <a class="link" href="/#how">Compare link protection</a>.</p>
 
         <div class="svc-wrap">
           <table class="svc-table">
@@ -233,10 +239,10 @@
               desktop GUI, unless you skip it). On a headless server, pass
               <code>--no-gui</code> — the daemon is all you need to host.
             </p>
-            <div class="install-tabs" role="tablist" aria-label="Install platform">
-              <button type="button" class="tab" data-os="unix" role="tab">macOS / Linux</button>
-              <button type="button" class="tab" data-os="windows" role="tab">Windows</button>
-              <button type="button" class="tab" data-os="source" role="tab">From source</button>
+            <div class="install-tabs" role="group" aria-label="Install platform">
+              <button type="button" class="tab active" data-os="unix" aria-pressed="true">macOS / Linux</button>
+              <button type="button" class="tab" data-os="windows" aria-pressed="false">Windows</button>
+              <button type="button" class="tab" data-os="source" aria-pressed="false">From source</button>
             </div>
             <div data-os="unix" class="install-snippet active">
               <pre><code><span class="c"># headless server — daemon only, no desktop GUI</span>
@@ -250,10 +256,10 @@ iex "&amp; { $(irm https://myownmesh.net/install.ps1) } -NoGui"</code></pre>
             </div>
             <div data-os="source" class="install-snippet">
               <pre><code><span class="c"># From source — needs cargo (https://rustup.rs)</span>
-git clone https://github.com/mrjeeves/MyOwnMesh
+git clone --branch v0.4.0 https://github.com/mrjeeves/MyOwnMesh
 cd MyOwnMesh
-cargo install --path crates/myownmesh</code></pre>
-              <button type="button" class="copy-btn" data-copy="git clone https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --path crates/myownmesh" aria-label="Copy build commands">Copy</button>
+cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
+              <button type="button" class="copy-btn" data-copy="git clone --branch v0.4.0 https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy build commands">Copy</button>
             </div>
             <p>
               Start the daemon in the foreground to confirm it runs; later we
@@ -669,24 +675,14 @@ myownmesh identity show                  <span class="c"># this device's id</spa
 
   <footer class="foot">
     <div class="foot-inner">
-      <div class="foot-brand">
-        MyOwnMesh
-        <span class="foot-platforms">
-          <code>linux-x86_64</code> · <code>linux-aarch64</code> ·
-          <code>macos-aarch64</code> · <code>macos-x86_64</code> ·
-          <code>windows-x86_64</code>
-        </span>
-      </div>
-      <div class="foot-links">
-        <a href="/">Home</a>
-        <a href="/download.html">Download</a>
-        <a href="/self-host.html">Run your own</a>
-        <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/SERVICES.md">SERVICES.md</a>
-        <a href="https://github.com/mrjeeves/MyOwnMesh">GitHub</a>
-      </div>
+      <a class="brand" href="/"><img width="30" height="30" src="/assets/mark.svg" alt="">MyOwnMesh</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/LICENSE">MIT License</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/releases">Releases</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/issues">Issues</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/CONTRIBUTING.md">Contribute</a>
+      <a href="/#get">Install</a>
     </div>
   </footer>
-
-  <script src="main.js?v=2" defer></script>
+  <script src="/main.js?v=3" defer></script>
 </body>
 </html>
