@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Network status · MyOwnMesh</title>
+  <meta name="description" content="Service checks and 24 hours of aggregate activity for the public MyOwnMesh venue. Updated every 30 minutes.">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css?v=7">
+  <link rel="stylesheet" href="/status/status.css">
+  <meta name="theme-color" content="#090b15">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/"><img width="33" height="33" src="/assets/mark.svg" alt="">MyOwnMesh</a>
+      <nav aria-label="Main" class="topnav">
+        <a href="/#how">How it works</a>
+        <a href="/#desktop">Desktop</a>
+        <a href="/self-host.html">Self-host</a>
+        <a href="/#embed">Rust</a>
+        <a href="/#docs">Docs</a>
+        <a aria-current="page" href="/status/">Status</a>
+      </nav>
+      <a class="repo" href="https://github.com/mrjeeves/MyOwnMesh">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="nav-get" href="/download.html">Download</a>
+    </div>
+  </header>
+  <main class="dashboard">
+    <div class="mast">
+      <div>
+        <p class="eyebrow">myownmesh.com</p>
+        <h1>Network status</h1>
+      </div>
+      <div class="summary" role="status">
+        <strong id="overall" class="indicator">Checking services…</strong>
+        <p id="checked">Updated every 30 minutes</p>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to load the latest snapshot.</noscript>
+    <div class="services" aria-label="Service checks" role="group">
+      <div><span>Signaling</span><strong id="signaling" class="indicator">—</strong></div>
+      <div><span>TURN relay</span><strong id="turn" class="indicator">—</strong></div>
+      <div><span>TURN over TLS</span><strong id="turn_tls" class="indicator">—</strong></div>
+    </div>
+    <div class="activity">
+      <div class="caption">
+        <h2>Activity</h2>
+        <span>Past 24 hours <b>·</b> 30-minute samples</span>
+      </div>
+      <div class="metrics" role="group" aria-label="Choose a metric to chart">
+        <button type="button" data-key="connections" aria-pressed="true">
+          <span>Open connections</span><strong>—</strong>
+          <svg aria-hidden="true" viewBox="0 0 130 46"></svg>
+        </button>
+        <button type="button" data-key="rooms" aria-pressed="false">
+          <span>Active rooms</span><strong>—</strong>
+          <svg aria-hidden="true" viewBox="0 0 130 46"></svg>
+        </button>
+        <button type="button" data-key="events" aria-pressed="false">
+          <span>Signals in 30&nbsp;min</span><strong>—</strong>
+          <svg aria-hidden="true" viewBox="0 0 130 46"></svg>
+        </button>
+      </div>
+      <div class="plot">
+        <div class="caption">
+          <h3 id="metric">Open connections</h3>
+          <span id="range"></span>
+        </div>
+        <div class="graphic" id="chart">
+          <svg id="series" aria-hidden="true"></svg>
+          <span id="bubble" hidden></span>
+          <input id="cursor" type="range" min="0" max="48" value="48" aria-labelledby="metric" disabled>
+          <span id="empty">Waiting for activity data…</span>
+        </div>
+        <p id="definition"></p>
+      </div>
+    </div>
+    <p class="notes">These counts cover the public venue only. No names, addresses or device IDs are shown. Gaps mark missing readings or a counter reset.</p>
+  </main>
+  <footer class="foot">
+    <div class="foot-inner">
+      <a class="brand" href="/"><img width="30" height="30" src="/assets/mark.svg" alt="">MyOwnMesh</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/LICENSE">MIT License</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/releases">Releases</a>
+      <a href="/status/">Status</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/issues">Issues</a>
+      <a href="https://github.com/mrjeeves/MyOwnMesh/blob/main/CONTRIBUTING.md">Contribute</a>
+      <a href="/#get">Install</a>
+    </div>
+  </footer>
+  <script src="/status/status.js" defer></script>
+</body>
+</html>

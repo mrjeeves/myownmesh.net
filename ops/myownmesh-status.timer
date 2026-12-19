@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh MyOwnMesh venue totals twice an hour
+
+[Timer]
+OnCalendar=*-*-* *:00,30:00 UTC
+AccuracySec=10s
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

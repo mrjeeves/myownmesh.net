@@ -708,6 +708,9 @@ figcaption a { color: var(--accent-bright); }
   .install-snippet pre { padding-right: 12px; padding-top: 45px; }
   .lead { font-size: 1.03rem; }
 }
+@media (max-width: 430px) {
+  .topnav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 4px; text-align: center; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
