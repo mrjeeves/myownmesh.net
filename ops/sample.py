@@ -20,15 +20,33 @@ ANSI = re.compile(r"\x1b\[[0-9;]*m")
 HEARTBEAT = re.compile(
     r"signaling: relay activity connections=(\d+) rooms=(\d+) events_relayed=(\d+)\b"
 )
+KINDS = ("announces", "offers", "answers", "candidates", "leaves", "other")
+COUNTERS = re.compile(r"\b(announces|offers|answers|candidates|leaves|other_events)=(\d+)\b")
+
+
+def checked_counts(counts, total):
+    # Keep unclassified history distinct from a measured zero. Never pass
+    # arbitrary control fields or journal keys through to the public file.
+    if not isinstance(counts, dict) or type(total) is not int or not 0 <= total < 2**53:
+        return None
+    if not all(type(counts.get(k)) is int and counts[k] >= 0 for k in KINDS):
+        return None
+    if sum(counts[k] for k in KINDS) != total:
+        return None
+    return {k: counts[k] for k in KINDS}
 
 
 def readings(lines):
     for line in lines:
         row = json.loads(line)
-        match = HEARTBEAT.search(ANSI.sub("", row.get("MESSAGE", "")))
+        message = ANSI.sub("", row.get("MESSAGE", ""))
+        match = HEARTBEAT.search(message)
         if match:
             stamp = int(row["__REALTIME_TIMESTAMP"]) // 1_000_000
-            yield (stamp, row.get("_SYSTEMD_INVOCATION_ID"), *map(int, match.groups()))
+            fields = {k.removesuffix("_events"): int(v) for k, v in COUNTERS.findall(message)}
+            connections, rooms, total = map(int, match.groups())
+            yield (stamp, row.get("_SYSTEMD_INVOCATION_ID"), connections, rooms, total,
+                   checked_counts(fields, total))
 
 
 def delta(point, previous, step):
@@ -37,6 +55,12 @@ def delta(point, previous, step):
             and abs(point[0] - previous[0] - step) <= 60):
         return point[4] - previous[4]
     return None
+
+
+def count_delta(point, previous, events):
+    if events is None or len(point) < 6 or len(previous) < 6 or not point[5] or not previous[5]:
+        return None
+    return checked_counts({k: point[5][k] - previous[5][k] for k in KINDS}, events)
 
 
 def history(points, end):
@@ -54,8 +78,13 @@ def history(points, end):
         if point is None:
             samples.append(None)
             continue
-        events = delta(point, slots.get(slot - STEP), STEP)
-        samples.append(dict(connections=point[2], rooms=point[3], events=events))
+        previous = slots.get(slot - STEP)
+        events = delta(point, previous, STEP)
+        sample = dict(connections=point[2], rooms=point[3], events=events)
+        counts = count_delta(point, previous, events)
+        if counts:
+            sample["counts"] = counts
+        samples.append(sample)
     return samples
 
 
@@ -73,17 +102,25 @@ def summarize(slots, start):
     # to the slot in which its ending heartbeat arrived, including at midnight.
     points = [slots[t] for t in range(start, start + DAY, BEAT) if t in slots]
     changes = []
+    classified = []
     for point in points:
         prior = slots.get(point[0] // BEAT * BEAT - BEAT)
         value = delta(point, prior, BEAT)
         if value is not None:
             changes.append(value)
-    return dict(
+            counts = count_delta(point, prior, value)
+            if counts:
+                classified.append(counts)
+    row = dict(
         connections=round(sum(p[2] for p in points) / len(points), 1) if points else None,
         rooms=round(sum(p[3] for p in points) / len(points), 1) if points else None,
         events=sum(changes) if changes else None,
         readings=len(points), intervals=len(changes),
     )
+    if classified:
+        row["counts"] = {k: sum(c[k] for c in classified) for k in KINDS}
+        row["classifiedIntervals"] = len(classified)
+    return row
 
 
 def cached_days(directory, now):
@@ -95,7 +132,11 @@ def cached_days(directory, now):
         path = directory / (date_key(start) + ".json")
         try:
             row = json.loads(path.read_text())
-            if not isinstance(row, dict) or set(row) != {"connections", "rooms", "events", "readings", "intervals"}:
+            if not isinstance(row, dict):
+                continue
+            counts = row.pop("counts", None)
+            intervals = row.pop("classifiedIntervals", None)
+            if set(row) != {"connections", "rooms", "events", "readings", "intervals"}:
                 continue
             if not all(type(row[k]) is int for k in ("readings", "intervals")):
                 continue
@@ -110,6 +151,19 @@ def cached_days(directory, now):
                 continue
             if any((row[k] is None) != (row["readings"] == 0) for k in ("connections", "rooms")):
                 continue
+            if counts is not None or intervals is not None:
+                if type(intervals) is not int or not 0 < intervals <= row["intervals"]:
+                    continue
+                if not isinstance(counts, dict) or set(counts) != set(KINDS):
+                    continue
+                if not all(type(v) is int for v in counts.values()):
+                    continue
+                total = sum(counts.values())
+                if not checked_counts(counts, total) or total > row["events"]:
+                    continue
+                if intervals == row["intervals"] and total != row["events"]:
+                    continue
+                row.update(counts=counts, classifiedIntervals=intervals)
             cached[start] = row
         except (OSError, ValueError):
             continue
@@ -142,16 +196,20 @@ def snapshot(status, lines, now, cached=None, directory=None):
     daily, today = daily_history(points, now, cached or {}, directory)
     # Live gauges are available even at first boot before a journal entry exists.
     activity = status["signaling"].get("activity")
+    result = dict(checkedAt=now, services=services, samples=samples, daily=daily, today=today)
     if services["signaling"] and activity is not None:
         latest = samples[-1]
-        samples[-1] = dict(
+        samples[-1] = dict(latest or {},
             connections=int(activity["connections"]),
             rooms=int(activity["rooms"]),
             events=latest["events"] if latest else None,
         )
+        counts = checked_counts(activity.get("event_counts"), activity.get("events_relayed"))
+        if counts:
+            result["sinceRestart"] = counts
     else:
         samples[-1] = None
-    return dict(checkedAt=now, services=services, samples=samples, daily=daily, today=today)
+    return result
 
 
 def collect(directory=None):

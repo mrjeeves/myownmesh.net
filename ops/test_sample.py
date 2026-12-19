@@ -29,6 +29,46 @@ def collect(*lines, running=True):
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_signal_totals_ignore_unknown_fields_and_invalid_counters(self):
+        counts = dict(announces=21, offers=4, answers=3, candidates=16, leaves=1, other=0)
+        activity = dict(connections=1, rooms=1, events_relayed=45,
+                        event_counts=dict(counts, device="private"))
+        status = dict(signaling=dict(running=True, activity=activity),
+                      turn=dict(running=True), turn_tls=dict(running=True))
+        data = snapshot(status, [], NOW)
+        self.assertEqual(data["sinceRestart"], counts)
+        self.assertNotIn("private", json.dumps(data))
+        for bad in (20, -1, True, None):
+            activity["event_counts"]["announces"] = bad
+            self.assertNotIn("sinceRestart", snapshot(status, [], NOW))
+
+    def test_breakdown_tracks_only_classified_intervals(self):
+        def typed(age, total, motion, run="a"):
+            row = json.loads(heartbeat(age, total, run))
+            row["MESSAGE"] += (f" announces={motion} offers={total-motion} answers=0"
+                               " candidates=0 leaves=0 other_events=0")
+            return json.dumps(row)
+        data = collect(typed(STEP, 100, 60), typed(0, 180, 120))
+        self.assertEqual(data["samples"][-1]["counts"]["announces"], 60)
+        self.assertEqual(data["samples"][-1]["counts"]["offers"], 20)
+        for older in [heartbeat(STEP, 100), typed(STEP, 100, 60, "old"), typed(STEP, 100, 15)]:
+            row = collect(older, typed(0, 180, 120))["samples"][-1]
+            self.assertNotIn("counts", row)
+        partial = collect(heartbeat(BEAT * 2, 30), typed(BEAT, 50, 40), typed(0, 120, 100))["today"]
+        self.assertEqual(partial["events"], 90)
+        self.assertEqual(partial["classifiedIntervals"], 1)
+        self.assertEqual(sum(partial["counts"].values()), 70)
+        with tempfile.TemporaryDirectory() as d:
+            directory = Path(d)
+            day = completed_days(NOW)[-1]
+            path = directory / (date_key(day) + ".json")
+            partial.pop("day")
+            write_snapshot(path, partial)
+            self.assertEqual(cached_days(directory, NOW)[day], partial)
+            partial["counts"]["private"] = 0
+            write_snapshot(path, partial)
+            self.assertFalse(cached_days(directory, NOW))
+
     def test_public_allowlist_and_intervals(self):
         data = collect(heartbeat(DAY + STEP, 5), heartbeat(DAY, 25),
                        heartbeat(STEP + 300, 29), heartbeat(STEP, 35), heartbeat(0, 90))

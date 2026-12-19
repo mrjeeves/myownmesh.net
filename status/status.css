@@ -125,7 +125,25 @@
 #empty { position: absolute; top: 45%; width: 100%; text-align: center; color: var(--text-dim); }
 #definition { color: var(--text-mute); }
 .notes { margin-top: 18px; }
-#breakdown { margin-top: 30px; }
+#signals, #breakdown { margin-top: 30px; }
+#signals table { width: 100%; border-spacing: 0; margin-top: 14px; font-size: .94rem; text-align: right; }
+#signals :is(th, td) { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+#signals th { font-weight: 550; }
+#signals tr > :first-child { text-align: left; }
+#signals thead { background: var(--bg-card); color: var(--text-mute); font-size: .85rem; }
+#signals tbody td:nth-child(3) { position: relative; width: 40%; color: var(--text-strong); }
+#signals tbody td:nth-child(3)::before {
+  content: ""; position: absolute; left: 14px; right: 84px; top: calc(50% - 3px);
+  height: 6px; border-radius: 5px;
+  background: linear-gradient(90deg, #57e4ce var(--share), var(--border) var(--share));
+}
+@media (max-width: 650px) {
+  #signals :is(th, td) { padding: 8px 4px; }
+  #signals table, #signals thead { font-size: clamp(.71rem, 3vw, .88rem); }
+  #signals tbody td:nth-child(3) { width: auto; color: #57e4ce; }
+  #signals tbody td:nth-child(3)::before { display: none; }
+  #signals .caption { flex-wrap: wrap; gap: 4px; }
+}
 .coverage { margin-top: 8px; color: var(--text-dim); font-size: .88rem; }
 #breakdown table { width: 100%; border-spacing: 0; margin-top: 14px; text-align: right; font-size: .94rem; }
 #breakdown :is(td, th) { padding: 10px 14px; border-bottom: 1px solid var(--border); }
