@@ -84,6 +84,51 @@ function breakdown() {
   tableRow(summary, "30 days", Object.fromEntries(Object.keys(dailyLabels).map(k => [k, aggregate(k)])));
 }
 
+const signalTypes = {
+  announces: "Presence", offers: "Offers", answers: "Answers",
+  candidates: "ICE candidates", leaves: "Departures", other: "Other"
+};
+const percent = new Intl.NumberFormat(undefined, {style: "percent", maximumFractionDigits: 1});
+
+function signalBreakdown() {
+  const kinds = Object.keys(signalTypes);
+  const usable = counts => kinds.every(k => valid(counts?.[k]));
+  const sum = counts => kinds.reduce((n,k) => n + counts[k], 0);
+  const current = data.sinceRestart;
+  const rows = daily ? data.daily : data.samples.slice(1);
+  const typed = rows.filter(row => usable(row?.counts) && valid(row.events) &&
+    (daily ? valid(row.classifiedIntervals) && row.classifiedIntervals > 0 &&
+             row.classifiedIntervals <= row.intervals && sum(row.counts) <= row.events
+           : sum(row.counts) === row.events));
+  const live = usable(current);
+  byId("signals").hidden = !live && !typed.length;
+  if (!live && !typed.length) return;
+  const total = live ? sum(current) : null;
+  const title = daily ? "30 days" : "24 hours";
+  byId("signals-total").textContent = live ? formatted(total) + " since relay restart" : "Relay counters unavailable";
+  byId("signals-period").textContent = title;
+  const body = byId("signals-rows");
+  body.replaceChildren();
+  for (const k of kinds) {
+    const tr = body.insertRow();
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.textContent = signalTypes[k];
+    tr.append(name);
+    tr.insertCell().textContent = formatted(live ? current[k] : null);
+    const share = tr.insertCell();
+    const fraction = total ? current[k] / total : 0;
+    share.textContent = total ? (fraction && fraction < .001 ? "<0.1%" : percent.format(fraction)) : "—";
+    share.style.setProperty("--share", fraction * 100 + "%");
+    tr.insertCell().textContent = formatted(typed.length ? typed.reduce((n,row) => n + row.counts[k], 0) : null);
+  }
+  const minutes = daily ? typed.reduce((n,row) => n + row.classifiedIntervals * 5, 0) : typed.length * 30;
+  const coverage = minutes ? (Math.floor(minutes / 60) + "h " + minutes % 60 + "m of " + title + " classified.")
+    : "No classified intervals yet for the last " + title + ".";
+  byId("signals-note").textContent = "Share uses the relay total since restart. " + coverage +
+    (minutes < (daily ? 30 : 1) * 1440 ? " Earlier totals and gaps have no type breakdown." : "");
+}
+
 function render() {
   const available = hasDays(data);
   byId("days").disabled = !available;
@@ -99,6 +144,7 @@ function render() {
   } else {
     byId("period-note").textContent = available ? "30-minute samples" : "30-minute samples · Daily history unavailable";
   }
+  signalBreakdown();
   cards();
   chart();
 }
