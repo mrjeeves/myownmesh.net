@@ -7,6 +7,8 @@ served by GitHub Pages at <https://myownmesh.net>.
 index.html    landing page
 download.html full downloads page (desktop bundles + headless daemon)
 self-host.html infrastructure guide and hosted services screenshot
+status/       public venue service checks and 24-hour usage charts
+ops/          aggregate snapshot generator and optional host timer
 assets/       mesh artwork, social preview, desktop captures and local fonts
 styles.css    shared theme, navigation and responsive layouts
 main.js       desktop tour, install tabs, copy buttons and release downloads
@@ -43,6 +45,12 @@ keep it in sync when those change.
 Serve the repo root over HTTP, for example with `python -m http.server 8000 --bind 127.0.0.1`. Check the three peer scenarios and four desktop views. The diagram uses CSS radio controls. The desktop tour uses the Svelte UI shipped in MyOwnMesh v0.4.0 with sample devices supplied at the Tauri boundary. Keep the PNGs in sync with `docs/images/` in MyOwnMesh. Never capture real device identifiers or credentials for the public site.
 
 The installer and download links follow the latest release. The release announcement links to [v0.4.0](https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.0), which introduced hybrid TLS. The source commands and Rust example pin that tag. Update the visible commands and copy buttons together when changing the example version. The typefaces are served locally with their OFL licenses in `assets/fonts/`.
+
+## Network status
+
+The [status page](status/index.html) reads aggregate counters from
+`https://myownmesh.com/status.json`. Follow the [snapshot setup](ops/README.md)
+before deploying the page. Publishing this repository does not install the timer.
 
 ## Deploying
 
