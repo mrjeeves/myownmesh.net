@@ -6,4 +6,4 @@ After=myownmesh.service
 Type=oneshot
 ExecStart=/usr/bin/python3 %h/.local/lib/myownmesh-status/sample.py /var/lib/myownmesh-public/status.json
 NoNewPrivileges=yes
-TimeoutStartSec=45s
+TimeoutStartSec=150s

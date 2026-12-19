@@ -18,6 +18,102 @@ const valid = n => Number.isSafeInteger(n) && n >= 0;
 let data, timer, loading = false;
 let key = "connections";
 
+const dailyLabels = { connections: "Avg. connections", rooms: "Avg. rooms", events: "Total signals" };
+const dailyDefinitions = {
+  connections: "Average open signaling connections each day, sampled every five minutes.",
+  rooms: "Average number of rooms with at least one device present, sampled every five minutes.",
+  events: "Signaling events counted each day. Totals exclude intervals that span a restart or a gap."
+};
+const calendar = new Intl.DateTimeFormat(undefined, {month: "short", day: "numeric", timeZone: "UTC"});
+const average = new Intl.NumberFormat(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const count = new Intl.NumberFormat(undefined, {notation: "compact", maximumFractionDigits: 1});
+const hourLabels = Object.fromEntries(buttons.map(b => [b.dataset.key, b.querySelector("span").textContent]));
+let daily = location.hash === "#30-days";
+
+// Keep the 24-hour dashboard usable with an older or incomplete feed.
+function hasDays(snapshot) {
+  if (!Array.isArray(snapshot.daily) || snapshot.daily.length !== 30) return false;
+  return [...snapshot.daily, snapshot.today].every((row, index) => {
+    const day = new Date((snapshot.checkedAt - (30-index)*86400)*1000).toISOString().slice(0,10);
+    return row?.day === day && valid(row.readings) && row.readings <= 288 &&
+      valid(row.intervals) && row.intervals <= row.readings &&
+      [row.connections, row.rooms].every(n => row.readings ? Number.isFinite(n) && n >= 0 : n === null) &&
+      (row.intervals ? valid(row.events) : row.events === null);
+  });
+}
+
+function dateLabel(row) { return calendar.format(new Date(row.day + "T00:00:00Z")); }
+function partial(row) { return row.readings > 0 && (row.readings < 288 || row.intervals < 288); }
+function display(value, metric) {
+  if (daily && metric !== "events" && value != null) return average.format(value);
+  return formatted(value);
+}
+
+function aggregate(metric) {
+  const nums = values(metric).filter(Number.isFinite);
+  if (!nums.length) return null;
+  const total = nums.reduce((a,b) => a + b, 0);
+  return metric === "events" ? total : total / nums.length;
+}
+
+function tableRow(parent, label, row, note) {
+  const tr = parent.insertRow();
+  const name = document.createElement("th");
+  name.scope = "row";
+  name.textContent = label;
+  if (note) {
+    const flag = document.createElement("small");
+    flag.textContent = note;
+    name.append(flag);
+  }
+  tr.append(name);
+  for (const metric of ["connections", "rooms", "events"]) {
+    tr.insertCell().textContent = display(row[metric], metric);
+  }
+}
+
+function breakdown() {
+  const body = byId("daily-rows"), summary = byId("daily-summary");
+  body.replaceChildren();
+  summary.replaceChildren();
+  tableRow(body, "Today", data.today, "So far");
+  for (const row of [...data.daily].reverse()) {
+    const note = !row.readings ? "No data" : partial(row) ? "Partial" : "";
+    tableRow(body, dateLabel(row), row, note);
+  }
+  tableRow(summary, "30 days", Object.fromEntries(Object.keys(dailyLabels).map(k => [k, aggregate(k)])));
+}
+
+function render() {
+  const available = hasDays(data);
+  byId("days").disabled = !available;
+  daily = available && location.hash === "#30-days";
+  byId("hours").setAttribute("aria-pressed", String(!daily));
+  byId("days").setAttribute("aria-pressed", String(daily));
+  byId("breakdown").hidden = !daily;
+  if (daily) {
+    const gaps = data.daily.filter(row => row.intervals < 288).length;
+    byId("period-note").textContent = dateLabel(data.daily[0]) + " – " + dateLabel(data.daily.at(-1)) +
+      " UTC" + (gaps ? " · " + gaps + (gaps === 1 ? " incomplete day" : " incomplete days") : "");
+    breakdown();
+  } else {
+    byId("period-note").textContent = available ? "30-minute samples" : "30-minute samples · Daily history unavailable";
+  }
+  cards();
+  chart();
+}
+
+for (const id of ["hours", "days"]) {
+  byId(id).onclick = () => {
+    if (!data) return;
+    history.replaceState(null, "", location.pathname + location.search + (id === "days" ? "#30-days" : ""));
+    cursor.value = cursor.max = id === "days" ? 29 : 48;
+    render();
+  };
+}
+
+window.addEventListener("hashchange", () => { if (data) render(); });
+
 function validate(snapshot) {
   if (!valid(snapshot?.checkedAt) || snapshot.checkedAt * 1000 > Date.now() + 60000 ||
       !services.every(name => typeof snapshot.services?.[name] === "boolean") ||
@@ -56,8 +152,10 @@ function svgElement(parent, tag, attributes, label) {
   return el;
 }
 
-function values(metric) { return data.samples.map(s => s?.[metric] ?? null); }
-function at(i) { return data.checkedAt * 1000 - (48 - i) * interval; }
+function values(metric) { return (daily ? data.daily : data.samples).map(s => s?.[metric] ?? null); }
+function labelAt(i) {
+  return daily ? dateLabel(data.daily[i]) : time.format(data.checkedAt * 1000 - (48-i)*interval);
+}
 
 // Draw each uninterrupted run separately. A gap should never look like zero traffic.
 function line(svg, series, x, y, bottom, small) {
@@ -73,7 +171,7 @@ function line(svg, series, x, y, bottom, small) {
     svgElement(svg, "path", {d: points + " V" + bottom + " H" + x(first) + " Z", fill: "url(#" + fill.id + ")"});
     svgElement(svg, "path", {d: points, fill: "none", stroke: "var(--ink)",
       "stroke-width": small ? 1.8 : 2.5, "stroke-linejoin": "round", "stroke-linecap": "round"});
-    if (first === i || i === 48) svgElement(svg, "circle",
+    if (first === i || i === series.length-1) svgElement(svg, "circle",
       {cx: x(i), cy: y(value), r: small ? 2.4 : 4, fill: "var(--ink)"});
     points = "";
   });
@@ -83,14 +181,18 @@ function cards() {
   for (const button of buttons) {
     const metric = button.dataset.key;
     const series = values(metric);
-    button.querySelector("strong").textContent = formatted(series.at(-1));
+    const total = daily ? aggregate(metric) : series.at(-1);
+    button.querySelector("span").textContent = (daily ? dailyLabels : hourLabels)[metric];
+    const value = button.querySelector("strong");
+    value.title = display(total, metric);
+    value.textContent = total >= 1000000 ? count.format(total) : value.title;
     const svg = button.querySelector("svg");
     svg.id = "trend-" + metric;
     svg.replaceChildren();
-    const nums = series.filter(valid);
+    const nums = series.filter(Number.isFinite);
     if (!nums.length) continue;
     const low = Math.min(...nums), span = Math.max(...nums) - low;
-    line(svg, series, i => 3 + i * 124/48, v => span ? 39 - (v-low)*32/span : 23, 46, true);
+    line(svg, series, i => 3 + i * 124/(series.length-1), v => span ? 39 - (v-low)*32/span : 23, 46, true);
   }
 }
 
@@ -101,10 +203,12 @@ function chart() {
   const svg = byId("series");
   svg.replaceChildren();
   byId("bubble").hidden = true;
-  byId("metric").textContent = button.querySelector("span").textContent;
-  byId("definition").textContent = definitions[key];
+  byId("metric").textContent = daily
+    ? { connections: "Daily average connections", rooms: "Daily average rooms", events: "Daily signals" }[key]
+    : hourLabels[key];
+  byId("definition").textContent = (daily ? dailyDefinitions : definitions)[key];
   byId("chart").style.setProperty("--ink", getComputedStyle(button).getPropertyValue("--ink"));
-  const nums = series.filter(valid);
+  const nums = series.filter(Number.isFinite);
   byId("empty").hidden = !!nums.length;
   cursor.disabled = !nums.length;
   if (!nums.length) {
@@ -112,25 +216,36 @@ function chart() {
     byId("empty").textContent = "No readings for this period.";
     return;
   }
+  const last = series.length - 1;
+  cursor.max = last;
   const high = Math.max(...nums), low = Math.min(...nums);
-  byId("range").textContent = "Low " + formatted(low) + "   ·   Peak " + formatted(high);
+  byId("range").textContent = "Low " + display(low, key) + "   ·   Peak " + display(high, key);
   const width = svg.clientWidth, bottom = svg.clientHeight - 30;
   const left = 47, right = width - 9;
   const unit = Math.max(1, 10 ** Math.floor(Math.log10(Math.max(1, high-low) / 4)));
   const step = Math.ceil(Math.max(1, high-low) / (unit * 3)) * unit;
   const min = Math.max(0, Math.floor(low / step) * step - (low === high ? step : 0));
-  const x = i => left + (right-left) * i / 48;
+  const x = i => left + (right-left) * i / last;
   const y = v => bottom - (v-min) / (4*step) * (bottom-13);
   for (let i = 0; i <= 4; i++) {
     const val = min + i * step, cy = y(val);
     svgElement(svg, "line", {x1:left, y1:cy, x2:right, y2:cy, stroke:"var(--border-chip)", "stroke-dasharray":"3 5"});
     svgElement(svg, "text", {x:left-9, y:cy+4, "text-anchor":"end"}, compact.format(val));
   }
-  for (let i = 0; i <= 48; i += width < 490 ? 24 : 12) {
-    svgElement(svg, "text", {x:x(i), y:bottom+24, "text-anchor":i===0?"start":i===48?"end":"middle"},
-      i === 0 ? "24h ago" : time.format(at(i)));
+  const ticks = width < 490 ? 2 : 4;
+  for (let n = 0; n <= ticks; n++) {
+    const i = Math.round(last * n / ticks);
+    svgElement(svg, "text", {x:x(i), y:bottom+24, "text-anchor":i===0?"start":i===last?"end":"middle"},
+      i === 0 && !daily ? "24h ago" : labelAt(i));
   }
   line(svg, series, x, y, bottom, false);
+  if (daily) {
+    series.forEach((v, i) => {
+      if (v != null && partial(data.daily[i])) {
+        svgElement(svg, "circle", {cx:x(i), cy:y(v), r:4, fill:"#ffca83", stroke:"var(--bg-card)"});
+      }
+    });
+  }
   const guide = svgElement(svg, "line", {y1: 6, y2: bottom, stroke: "var(--text-dim)", visibility:"hidden"});
   const dot = svgElement(svg, "circle", {r:5, fill:"var(--ink)", stroke:"var(--bg-card)", visibility:"hidden"});
   const bubble = byId("bubble");
@@ -138,7 +253,8 @@ function chart() {
   cursor.style.width = (right-left) + "px";
   function show(i) {
     cursor.value = i;
-    const label = time.format(at(i)) + " · " + (series[i] == null ? "No reading" : formatted(series[i]));
+    const label = labelAt(i) + " · " + (series[i] == null ? "No reading" : display(series[i], key)) +
+      (daily && partial(data.daily[i]) ? " · Partial" : "");
     cursor.setAttribute("aria-valuetext", label);
     bubble.textContent = label;
     bubble.hidden = false;
@@ -154,7 +270,7 @@ function chart() {
   cursor.oninput = cursor.onfocus = () => show(cursor.valueAsNumber);
   cursor.onpointermove = e => {
     const position = (e.clientX - cursor.getBoundingClientRect().left) / (right - left);
-    show(Math.round(Math.max(0, Math.min(1, position)) * 48));
+    show(Math.round(Math.max(0, Math.min(1, position)) * last));
   };
   cursor.onpointerleave = cursor.onblur = () => {
     bubble.hidden = true;
@@ -183,8 +299,7 @@ async function refresh() {
     if (!res.ok) throw Error("Snapshot unavailable");
     data = validate(await res.json());
     health(false);
-    cards();
-    chart();
+    render();
     // Allow the timer to publish before fetching the next half-hour snapshot.
     delay = Math.max(60000, data.checkedAt * 1000 + interval + 30000 - Date.now());
     if (Date.now() - data.checkedAt * 1000 > interval + 5 * 60000) delay = 5 * 60000;

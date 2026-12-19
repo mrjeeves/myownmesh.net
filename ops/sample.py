@@ -12,6 +12,8 @@ import time
 
 STEP = 30 * 60
 DAY = 48 * STEP
+DAYS = 30
+BEAT = 5 * 60
 # The signaling daemon logs its own summary every five minutes.
 FRESH = 6 * 60
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -20,39 +22,124 @@ HEARTBEAT = re.compile(
 )
 
 
-def history(lines, end):
-    """Keep only the last heartbeat at or just before each half-hour boundary."""
-    points = {}
+def readings(lines):
     for line in lines:
         row = json.loads(line)
-        stamp = int(row["__REALTIME_TIMESTAMP"]) // 1_000_000
-        slot = end - (end - stamp) // STEP * STEP
-        if not end - DAY - STEP <= slot <= end or slot - stamp > FRESH:
-            continue
         match = HEARTBEAT.search(ANSI.sub("", row.get("MESSAGE", "")))
         if match:
-            points[slot] = (stamp, row.get("_SYSTEMD_INVOCATION_ID"), *map(int, match.groups()))
+            stamp = int(row["__REALTIME_TIMESTAMP"]) // 1_000_000
+            yield (stamp, row.get("_SYSTEMD_INVOCATION_ID"), *map(int, match.groups()))
+
+
+def delta(point, previous, step):
+    # Even a larger counter can belong to a new daemon. Never bridge resets.
+    if (previous and point[1] and point[1] == previous[1] and point[4] >= previous[4]
+            and abs(point[0] - previous[0] - step) <= 60):
+        return point[4] - previous[4]
+    return None
+
+
+def history(points, end):
+    """Keep only the last heartbeat at or just before each half-hour boundary."""
+    slots = {}
+    for point in points:
+        stamp = point[0]
+        slot = end - (end - stamp) // STEP * STEP
+        if end - DAY - STEP <= slot <= end and slot - stamp <= FRESH:
+            slots[slot] = point
 
     samples = []
     for slot in range(end - DAY, end + 1, STEP):
-        if slot not in points:
+        point = slots.get(slot)
+        if point is None:
             samples.append(None)
             continue
-        stamp, run, connections, rooms, total = points[slot]
-        previous = points.get(slot - STEP)
-        # A restart can put the new counter above or below the previous value.
-        # Never bridge restarts, missing reads, or irregular intervals.
-        events = None
-        if (previous and run and previous[1] == run and total >= previous[4]
-                and abs(stamp - previous[0] - STEP) <= 60):
-            events = total - previous[4]
-        samples.append(dict(connections=connections, rooms=rooms, events=events))
+        events = delta(point, slots.get(slot - STEP), STEP)
+        samples.append(dict(connections=point[2], rooms=point[3], events=events))
     return samples
 
 
-def snapshot(status, lines, now):
+def date_key(midnight):
+    return time.strftime("%Y-%m-%d", time.gmtime(midnight))
+
+
+def completed_days(now):
+    midnight = now // DAY * DAY
+    return range(midnight - DAYS * DAY, midnight, DAY)
+
+
+def summarize(slots, start):
+    # Each reading represents one five-minute slot. Charge the observed change
+    # to the slot in which its ending heartbeat arrived, including at midnight.
+    points = [slots[t] for t in range(start, start + DAY, BEAT) if t in slots]
+    changes = []
+    for point in points:
+        prior = slots.get(point[0] // BEAT * BEAT - BEAT)
+        value = delta(point, prior, BEAT)
+        if value is not None:
+            changes.append(value)
+    return dict(
+        connections=round(sum(p[2] for p in points) / len(points), 1) if points else None,
+        rooms=round(sum(p[3] for p in points) / len(points), 1) if points else None,
+        events=sum(changes) if changes else None,
+        readings=len(points), intervals=len(changes),
+    )
+
+
+def cached_days(directory, now):
+    """Read only validated counters. Unreadable dates are rebuilt from the journal."""
+    cached = {}
+    if directory is None:
+        return cached
+    for start in completed_days(now):
+        path = directory / (date_key(start) + ".json")
+        try:
+            row = json.loads(path.read_text())
+            if not isinstance(row, dict) or set(row) != {"connections", "rooms", "events", "readings", "intervals"}:
+                continue
+            if not all(type(row[k]) is int for k in ("readings", "intervals")):
+                continue
+            if not 0 <= row["intervals"] <= row["readings"] <= DAY // BEAT:
+                continue
+            if any((v is not None and (type(v) not in (int, float) or not 0 <= v < 2**53))
+                   for v in row.values()):
+                continue
+            if (row["events"] is None) != (row["intervals"] == 0):
+                continue
+            if row["events"] is not None and type(row["events"]) is not int:
+                continue
+            if any((row[k] is None) != (row["readings"] == 0) for k in ("connections", "rooms")):
+                continue
+            cached[start] = row
+        except (OSError, ValueError):
+            continue
+    return cached
+
+
+def daily_history(points, now, cached, directory):
+    days = completed_days(now)
+    slots = {p[0] // BEAT * BEAT: p for p in points if p[0] <= now}
+    daily = []
+    for start in days:
+        if start in cached:
+            row = cached[start]
+        else:
+            row = summarize(slots, start)
+            if directory is not None:
+                write_snapshot(directory / (date_key(start) + ".json"), row)
+        daily.append(dict(day=date_key(start), **row))
+    if directory is not None:
+        for path in directory.glob("????-??-??.json"):
+            if re.fullmatch(r"\d{4}-\d\d-\d\d", path.stem) and path.stem < date_key(days.start):
+                path.unlink()
+    return daily, dict(day=date_key(days.stop), **summarize(slots, days.stop))
+
+
+def snapshot(status, lines, now, cached=None, directory=None):
     services = {name: status[name]["running"] is True for name in ("signaling", "turn", "turn_tls")}
-    samples = history(lines, now)
+    points = list(readings(lines))
+    samples = history(points, now)
+    daily, today = daily_history(points, now, cached or {}, directory)
     # Live gauges are available even at first boot before a journal entry exists.
     activity = status["signaling"].get("activity")
     if services["signaling"] and activity is not None:
@@ -64,11 +151,18 @@ def snapshot(status, lines, now):
         )
     else:
         samples[-1] = None
-    return dict(checkedAt=now, services=services, samples=samples)
+    return dict(checkedAt=now, services=services, samples=samples, daily=daily, today=today)
 
 
-def collect():
+def collect(directory=None):
     now = int(time.time())
+    if directory is not None:
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    cached = cached_days(directory, now)
+    # A cold start (or a missed timer) backfills missing days. A warm run
+    # only needs the same short journal window as the 24-hour chart.
+    since = min([now - DAY - 3 * STEP] +
+                [day - 2 * BEAT for day in completed_days(now) if day not in cached])
     status = subprocess.check_output(
         ["myownmesh", "ctl", "services", "status"], text=True, timeout=10
     )
@@ -76,12 +170,12 @@ def collect():
     # records, the raw control response, or journal metadata to the web root.
     journal = subprocess.run([
         "journalctl", "--user", "-u", "myownmesh.service", "-q", "--no-pager",
-        "--since", f"@{now - DAY - 3 * STEP}", "--grep=signaling: relay activity",
+        "--since", f"@{since}", "--grep=signaling: relay activity",
         "--output=json", "--output-fields=MESSAGE,_SYSTEMD_INVOCATION_ID",
-    ], capture_output=True, text=True, timeout=15)
+    ], capture_output=True, text=True, timeout=120)
     if journal.returncode != 0 and (journal.returncode != 1 or journal.stderr):
         journal.check_returncode()
-    return snapshot(json.loads(status)["status"], journal.stdout.splitlines(), now)
+    return snapshot(json.loads(status)["status"], journal.stdout.splitlines(), now, cached, directory)
 
 
 def write_snapshot(path, payload):
@@ -101,7 +195,8 @@ def write_snapshot(path, payload):
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("Usage: sample.py OUTPUT.json (or - for stdout)")
-    data = collect()
+    archive = Path.home() / '.local/state/myownmesh-status/daily'
+    data = collect(None if sys.argv[1] == '-' else archive)
     if sys.argv[1] == "-":
         print(json.dumps(data))
     else:
