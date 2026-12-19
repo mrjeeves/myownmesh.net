@@ -45,7 +45,28 @@
 .services > div + div { border-left: 1px solid var(--border-chip); }
 .services strong { font-size: .86rem; }
 .caption { gap: 10px; flex-wrap: wrap; }
-.caption b { padding-inline: 6px; color: var(--border-chip-hover); }
+.activity-heading { flex-direction: row; align-items: center; }
+.period {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border-chip);
+  border-radius: 10px;
+  background: var(--bg-code);
+}
+.period button {
+  cursor: pointer;
+  color: var(--text-mute);
+  padding: 7px 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  font: 600 .9rem var(--font);
+}
+.period button:disabled { opacity: .55; cursor: default; }
+.period button:hover:enabled { color: white; }
+.period button[aria-pressed="true"] { color: var(--text-strong); background: #303557; }
+#period-note { margin-top: 5px; color: var(--text-dim); font-size: .9rem; }
 .caption h2 { font-size: 1.82rem; margin: 0; letter-spacing: -.045em; }
 .metrics { gap: 14px; margin: 16px 0; }
 .activity, [data-key="connections"] { --ink: var(--good); }
@@ -104,7 +125,23 @@
 #empty { position: absolute; top: 45%; width: 100%; text-align: center; color: var(--text-dim); }
 #definition { color: var(--text-mute); }
 .notes { margin-top: 18px; }
+#breakdown { margin-top: 30px; }
+.coverage { margin-top: 8px; color: var(--text-dim); font-size: .88rem; }
+#breakdown table { width: 100%; border-spacing: 0; margin-top: 14px; text-align: right; font-size: .94rem; }
+#breakdown :is(td, th) { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+#breakdown th { font-weight: 550; }
+#breakdown tr > :first-child { text-align: left; }
+#breakdown thead { background: var(--bg-card); color: var(--text-mute); font-size: .85rem; }
+#breakdown small { color: #ffca83; margin-left: 10px; }
+#breakdown tbody tr:first-child small { color: var(--good); }
+#breakdown tbody tr:hover { background: var(--bg-card); }
+#breakdown tfoot { color: var(--good); background: var(--bg-card); font-weight: 600; }
 @media (max-width: 740px) {
+  #breakdown table, #period-note { font-size: .83rem; }
+  #breakdown :is(td, th) { padding: 9px 3px; }
+  #breakdown thead { font-size: .78rem; }
+  #breakdown th span, #breakdown small { display: block; margin: 0; }
+  .period button { padding: 7px 10px; font-size: .83rem; }
   .mast { display: block; }
   .summary { text-align: left; margin-top: 16px; }
   .services { margin: 20px 0 28px; font-size: .85rem; }
@@ -120,7 +157,10 @@
   .caption span, .notes, #definition { font-size: .84rem; }
 }
 @media (max-width: 450px) {
-  .caption { flex-direction: column; align-items: start; }
+  .caption:not(.activity-heading) { flex-direction: column; align-items: start; }
+  .caption h2 { font-size: 1.48rem; }
+  #breakdown thead { font-size: .73rem; }
+  #breakdown table { font-size: .76rem; }
   .metrics button { font-size: .8rem; padding: 10px 7px; }
   .services { font-size: .78rem; }
 }

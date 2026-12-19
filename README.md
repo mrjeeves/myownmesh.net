@@ -7,7 +7,7 @@ served by GitHub Pages at <https://myownmesh.net>.
 index.html    landing page
 download.html full downloads page (desktop bundles + headless daemon)
 self-host.html infrastructure guide and hosted services screenshot
-status/       public venue service checks and 24-hour usage charts
+status/       public venue checks, 24-hour charts and 30 days of daily usage
 ops/          aggregate snapshot generator and optional host timer
 assets/       mesh artwork, social preview, desktop captures and local fonts
 styles.css    shared theme, navigation and responsive layouts

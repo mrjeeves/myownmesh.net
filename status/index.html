@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Network status · MyOwnMesh</title>
-  <meta name="description" content="Service checks and 24 hours of aggregate activity for the public MyOwnMesh venue. Updated every 30 minutes.">
+  <meta name="description" content="Service checks, 24 hours of activity and 30 days of daily averages and totals for the public MyOwnMesh venue. Updated every 30 minutes.">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css?v=7">
-  <link rel="stylesheet" href="/status/status.css">
+  <link rel="stylesheet" href="/status/status.css?v=2">
   <meta name="theme-color" content="#090b15">
 </head>
 <body>
@@ -44,10 +44,14 @@
       <div><span>TURN over TLS</span><strong id="turn_tls" class="indicator">—</strong></div>
     </div>
     <div class="activity">
-      <div class="caption">
+      <div class="caption activity-heading">
         <h2>Activity</h2>
-        <span>Past 24 hours <b>·</b> 30-minute samples</span>
+        <div class="period" role="group" aria-label="Time range">
+          <button type="button" id="hours" aria-pressed="true">24 hours</button>
+          <button type="button" id="days" aria-pressed="false" disabled>30 days</button>
+        </div>
       </div>
+      <p id="period-note">30-minute samples</p>
       <div class="metrics" role="group" aria-label="Choose a metric to chart">
         <button type="button" data-key="connections" aria-pressed="true">
           <span>Open connections</span><strong>—</strong>
@@ -75,6 +79,25 @@
         </div>
         <p id="definition"></p>
       </div>
+      <div id="breakdown" hidden>
+        <div class="caption">
+          <h3>Daily breakdown</h3>
+          <span>UTC days · Today shown separately</span>
+        </div>
+        <p class="coverage">Each day uses up to 288 five-minute readings. Partial days include only recorded intervals.</p>
+        <table aria-label="Daily usage in UTC">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Avg. <span>connections</span></th>
+              <th scope="col">Avg. <span>rooms</span></th>
+              <th scope="col">Total <span>signals</span></th>
+            </tr>
+          </thead>
+          <tbody id="daily-rows"></tbody>
+          <tfoot id="daily-summary"></tfoot>
+        </table>
+      </div>
     </div>
     <p class="notes">These counts cover the public venue only. No names, addresses or device IDs are shown. Gaps mark missing readings or a counter reset.</p>
   </main>
@@ -89,6 +112,6 @@
       <a href="/#get">Install</a>
     </div>
   </footer>
-  <script src="/status/status.js" defer></script>
+  <script src="/status/status.js?v=2" defer></script>
 </body>
 </html>

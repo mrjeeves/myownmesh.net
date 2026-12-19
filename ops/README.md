@@ -4,9 +4,15 @@ GitHub Pages serves the dashboard. A separate user timer on the venue host write
 
 ## Data
 
-Only the check time, three running flags and 49 samples of three counters leave the host. A running flag comes from the daemon's service status. It does not establish end-to-end reachability. Connections count signaling sockets and rooms count groups with a live member. Neither measures unique people or devices.
+Only the check time, three running flags, 49 half-hour samples and anonymous daily summaries leave the host. A running flag comes from the daemon's service status. It does not establish end-to-end reachability. Connections count signaling sockets and rooms count groups with a live member. Neither measures unique people or devices.
 
 The two latest gauges come from `myownmesh ctl services status`. Older readings use the signaling service's five-minute activity log. At each half-hour point, take the last heartbeat within six minutes. Signals count accepted events during the most recent complete 30-minute interval between heartbeats. Those intervals can lag the gauges by up to one heartbeat. Missing intervals, irregular times and restarts leave gaps. No connection events, raw logs or configuration go to the web server.
+
+## Daily archive
+
+The sampler keeps 30 completed UTC dates in `~/.local/state/myownmesh-status/daily/YYYY-MM-DD.json`, outside the web root. The first run queries the last month of signaling heartbeats. Later runs read the tiny summaries and fetch the recent journal window, extending it if a file is missing or invalid. At rollover the sampler writes yesterday's summary and removes expired date files. Today's running figures are recomputed each time and excluded from completed-day comparisons.
+
+Each five-minute UTC slot uses its last heartbeat. Connections and rooms are arithmetic means of observed slots. Signals are the sum of observed counter differences between consecutive slots, assigned to the ending slot. Missing intervals, resets and changes of daemon invocation never add traffic. A day has 288 slots. The published reading and interval counts distinguish partial data from measured zero. No heartbeat timestamps or invocation IDs are archived. The first scan may take longer than a regular refresh.
 
 ## Preview and test
 
