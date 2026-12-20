@@ -42,6 +42,64 @@ class SnapshotTests(unittest.TestCase):
             activity["event_counts"]["announces"] = bad
             self.assertNotIn("sinceRestart", snapshot(status, [], NOW))
 
+    def test_live_offers_are_a_subset_and_never_leak_fields(self):
+        counts = dict(announces=5, offers=4, answers=2, candidates=0, leaves=0, other=1)
+        split = dict(first_seen=1, repeats=2, unidentified=1)
+        activity = dict(connections=3, rooms=1, events_relayed=12, event_counts=counts,
+                        offer_counts=dict(split, sender="private"))
+        status = dict(signaling=dict(running=True, activity=activity),
+                      turn=dict(running=True), turn_tls=dict(running=True))
+        data = snapshot(status, [], NOW)
+        self.assertEqual(data["offersSinceRestart"], split)
+        self.assertNotIn("private", json.dumps(data))
+        for bad in (True, -1, 0, 4, None):
+            activity["offer_counts"]["first_seen"] = bad
+            data = snapshot(status, [], NOW)
+            self.assertNotIn("offersSinceRestart", data)
+            self.assertEqual(data["sinceRestart"], counts)
+
+    @staticmethod
+    def offer_beat(age, offers, first=None, repeated=0, run="a"):
+        row = json.loads(heartbeat(age, offers + 12, run))
+        row["MESSAGE"] += (f" announces=10 offers={offers} answers=2 candidates=0 leaves=0 other_events=0")
+        if first is not None:
+            row["MESSAGE"] += (f" offers_first_seen={first} offers_repeated={repeated}"
+                               " offers_unidentified=1")
+        return json.dumps(row)
+
+    def test_offer_deltas_require_matching_runs_and_complete_values(self):
+        latest = self.offer_beat(0, 10, 5, 4)
+        row = collect(self.offer_beat(STEP, 6, 3, 2), latest)["samples"][-1]
+        self.assertEqual(row["offerCounts"], dict(first_seen=2, repeats=2, unidentified=0))
+        self.assertEqual(row["events"], 4)
+        zero = collect(self.offer_beat(STEP, 10, 5, 4), latest)["samples"][-1]
+        self.assertEqual(sum(zero["offerCounts"].values()), 0)
+        for old in (self.offer_beat(STEP, 6), self.offer_beat(STEP, 6, 3, 2, "old"),
+                    self.offer_beat(STEP, 6, 2, 2), self.offer_beat(STEP, 8, 6, 1)):
+            self.assertNotIn("offerCounts", collect(old, latest)["samples"][-1])
+
+    def test_partial_offer_day_preserves_legacy_totals_and_validates_cache(self):
+        data = collect(self.offer_beat(2 * BEAT, 3), self.offer_beat(BEAT, 6, 3, 2),
+                       self.offer_beat(0, 10, 5, 4))
+        row = data["today"]
+        row.pop("day")
+        self.assertEqual(row["counts"]["offers"], 7)
+        self.assertEqual(row["classifiedIntervals"], 2)
+        self.assertEqual(row["offerIntervals"], 1)
+        self.assertEqual(sum(row["offerCounts"].values()), 4)
+        with tempfile.TemporaryDirectory() as d:
+            directory = Path(d)
+            day = completed_days(NOW)[-1]
+            path = directory / (date_key(day) + ".json")
+            write_snapshot(path, row)
+            self.assertEqual(cached_days(directory, NOW)[day], row)
+            for bad in [dict(row, offerIntervals=2), dict(row, offerIntervals=3),
+                        dict(row, offerCounts=dict(row["offerCounts"], private=0)),
+                        dict(row, offerCounts=dict(row["offerCounts"], repeats=20)),
+                        dict(row, counts=None, classifiedIntervals=None)]:
+                write_snapshot(path, bad)
+                self.assertFalse(cached_days(directory, NOW))
+
     def test_breakdown_tracks_only_classified_intervals(self):
         def typed(age, total, motion, run="a"):
             row = json.loads(heartbeat(age, total, run))

@@ -44,7 +44,7 @@
           or run the headless daemon on a server or embedded device.
         </p>
         <p class="release-info" id="release-info"><a href="https://github.com/mrjeeves/MyOwnMesh/releases/latest">View the latest release ↗</a></p>
-        <p class="release-note"><a href="https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.0">New in v0.4.0</a> · Hybrid TLS starts automatically between upgraded devices. <a href="/#desktop">Check a link’s protection</a>.</p>
+        <p class="release-note"><a href="https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.10">v0.4.10</a> · Devices can connect directly during a hub outage and switch back when the hub recovers. <a href="/status/">View relay activity</a>.</p>
         <div class="suggested" id="suggested" hidden>
           <span class="suggested-label">Looks like you're on
             <span id="suggested-os">your computer</span> — we'd suggest:</span>
@@ -217,7 +217,7 @@
       <div class="inner">
         <h2 id="build">Install from the command line</h2>
         <p class="section-lede">The installers verify SHA-256 and install the latest desktop app and daemon.
-          Choose <a class="link" href="#source">From source</a> to build the v0.4.0 daemon with Cargo.</p>
+          Choose <a class="link" href="#source">From source</a> to build the v0.4.10 daemon with Cargo.</p>
         <div id="source" class="install-tabs" role="group" aria-label="Install platform">
           <button type="button" class="tab active" data-os="unix" aria-pressed="true">macOS / Linux</button>
           <button type="button" class="tab" data-os="windows" aria-pressed="false">Windows</button>
@@ -235,10 +235,10 @@ irm https://myownmesh.net/install.ps1 | iex</code></pre>
         </div>
         <div data-os="source" class="install-snippet">
           <pre><code><span class="c"># From source — needs cargo (https://rustup.rs)</span>
-git clone --branch v0.4.0 https://github.com/mrjeeves/MyOwnMesh
+git clone --branch v0.4.10 https://github.com/mrjeeves/MyOwnMesh
 cd MyOwnMesh
 cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
-          <button type="button" class="copy-btn" data-copy="git clone --branch v0.4.0 https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy install commands">Copy</button>
+          <button type="button" class="copy-btn" data-copy="git clone --branch v0.4.10 https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy install commands">Copy</button>
           <p class="release-note">This builds the daemon. <a href="https://github.com/mrjeeves/MyOwnMesh#2-run-the-desktop-gui">Run the desktop GUI from source ↗</a></p>
         </div>
         <p class="section-foot">
