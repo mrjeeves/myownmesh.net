@@ -72,6 +72,14 @@
 .activity, [data-key="connections"] { --ink: var(--good); }
 [data-key="rooms"] { --ink: var(--accent-bright); }
 [data-key="events"] { --ink: #77bcff; }
+[data-key="announces"] { --ink: #ffca83; }
+.activity { --offers: #c9acff; --repeats: #ffca83; --answers: #57e4ce; }
+[data-key="offers"] { --ink: var(--offers); }
+[data-key="answers"] { --ink: var(--answers); }
+#offer-key span { font-size: .85rem; }
+#offer-key span::before { content: ""; display: inline-block; width: 16px; margin: 0 6px 4px; border-top: 2px solid var(--offers); }
+#offer-key #repeat-key::before { border-top: 2px dashed var(--repeats); }
+#offer-key span:last-child::before { border-color: var(--answers); }
 .metrics button, .plot {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -120,17 +128,29 @@
   border-radius: 7px;
   font-size: .82rem;
   pointer-events: none;
-  white-space: nowrap;
+  width: max-content;
+  max-width: 100%;
 }
 #empty { position: absolute; top: 45%; width: 100%; text-align: center; color: var(--text-dim); }
 #definition { color: var(--text-mute); }
 .notes { margin-top: 18px; }
 #signals, #breakdown { margin-top: 30px; }
+.ratios {
+  display: grid; grid-template-columns: repeat(3, 1fr); margin: 18px 0;
+  padding: 6px 0; border-block: 1px solid var(--border);
+}
+.ratios div { padding: 8px 14px; }
+.ratios dt, .ratios small { font-size: .88rem; color: var(--text-mute); }
+.ratios dd { margin: 0; font-size: 1.65rem; font-weight: 600; color: var(--text-strong); }
+.ratios small { display: block; font-weight: 400; }
+.signal-help { margin-top: 14px; font-size: .92rem; }
+.signal-help summary { cursor: pointer; color: var(--accent-bright); }
+.signal-help p { margin-top: 8px; max-width: 72ch; }
 #signals table { width: 100%; border-spacing: 0; margin-top: 14px; font-size: .94rem; text-align: right; }
 #signals :is(th, td) { padding: 9px 14px; border-bottom: 1px solid var(--border); }
 #signals th { font-weight: 550; }
 #signals tr > :first-child { text-align: left; }
-#signals thead { background: var(--bg-card); color: var(--text-mute); font-size: .85rem; }
+#signals :is(thead, .offer-head) { background: var(--bg-card); color: var(--text-mute); font-size: .85rem; }
 #signals tbody td:nth-child(3) { position: relative; width: 40%; color: var(--text-strong); }
 #signals tbody td:nth-child(3)::before {
   content: ""; position: absolute; left: 14px; right: 84px; top: calc(50% - 3px);
@@ -138,8 +158,13 @@
   background: linear-gradient(90deg, #57e4ce var(--share), var(--border) var(--share));
 }
 @media (max-width: 650px) {
+  .ratios { display: block; }
+  .ratios div, .ratios dd { display: flex; align-items: center; justify-content: space-between; }
+  .ratios div { padding: 5px 0; }
+  .ratios dd { font-size: 1rem; gap: 8px; }
+  .ratios dt, .ratios small { font-size: .78rem; }
   #signals :is(th, td) { padding: 8px 4px; }
-  #signals table, #signals thead { font-size: clamp(.71rem, 3vw, .88rem); }
+  #signals table, #signals :is(thead, .offer-head) { font-size: clamp(.71rem, 3vw, .88rem); }
   #signals tbody td:nth-child(3) { width: auto; color: #57e4ce; }
   #signals tbody td:nth-child(3)::before { display: none; }
   #signals .caption { flex-wrap: wrap; gap: 4px; }

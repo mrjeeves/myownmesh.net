@@ -22,18 +22,20 @@ HEARTBEAT = re.compile(
 )
 KINDS = ("announces", "offers", "answers", "candidates", "leaves", "other")
 COUNTERS = re.compile(r"\b(announces|offers|answers|candidates|leaves|other_events)=(\d+)\b")
+OFFER_KINDS = ("first_seen", "repeats", "unidentified")
+OFFERS = re.compile(r"\boffers_(first_seen|repeated|unidentified)=(\d+)\b")
 
 
-def checked_counts(counts, total):
+def checked_counts(counts, total, kinds=KINDS):
     # Keep unclassified history distinct from a measured zero. Never pass
     # arbitrary control fields or journal keys through to the public file.
     if not isinstance(counts, dict) or type(total) is not int or not 0 <= total < 2**53:
         return None
-    if not all(type(counts.get(k)) is int and counts[k] >= 0 for k in KINDS):
+    if not all(type(counts.get(k)) is int and counts[k] >= 0 for k in kinds):
         return None
-    if sum(counts[k] for k in KINDS) != total:
+    if sum(counts[k] for k in kinds) != total:
         return None
-    return {k: counts[k] for k in KINDS}
+    return {k: counts[k] for k in kinds}
 
 
 def readings(lines):
@@ -45,8 +47,11 @@ def readings(lines):
             stamp = int(row["__REALTIME_TIMESTAMP"]) // 1_000_000
             fields = {k.removesuffix("_events"): int(v) for k, v in COUNTERS.findall(message)}
             connections, rooms, total = map(int, match.groups())
+            counts = checked_counts(fields, total)
+            offers = {"repeats" if k == "repeated" else k: int(v)
+                      for k, v in OFFERS.findall(message)}
             yield (stamp, row.get("_SYSTEMD_INVOCATION_ID"), connections, rooms, total,
-                   checked_counts(fields, total))
+                   counts, counts and checked_counts(offers, counts["offers"], OFFER_KINDS))
 
 
 def delta(point, previous, step):
@@ -57,10 +62,11 @@ def delta(point, previous, step):
     return None
 
 
-def count_delta(point, previous, events):
-    if events is None or len(point) < 6 or len(previous) < 6 or not point[5] or not previous[5]:
+def count_delta(point, previous, events, index=5, kinds=KINDS):
+    if (events is None or len(point) <= index or len(previous) <= index
+            or not point[index] or not previous[index]):
         return None
-    return checked_counts({k: point[5][k] - previous[5][k] for k in KINDS}, events)
+    return checked_counts({k: point[index][k] - previous[index][k] for k in kinds}, events, kinds)
 
 
 def history(points, end):
@@ -84,6 +90,9 @@ def history(points, end):
         counts = count_delta(point, previous, events)
         if counts:
             sample["counts"] = counts
+            offers = count_delta(point, previous, counts["offers"], 6, OFFER_KINDS)
+            if offers:
+                sample["offerCounts"] = offers
         samples.append(sample)
     return samples
 
@@ -103,6 +112,7 @@ def summarize(slots, start):
     points = [slots[t] for t in range(start, start + DAY, BEAT) if t in slots]
     changes = []
     classified = []
+    offer_rows = []
     for point in points:
         prior = slots.get(point[0] // BEAT * BEAT - BEAT)
         value = delta(point, prior, BEAT)
@@ -111,6 +121,9 @@ def summarize(slots, start):
             counts = count_delta(point, prior, value)
             if counts:
                 classified.append(counts)
+                offers = count_delta(point, prior, counts["offers"], 6, OFFER_KINDS)
+                if offers:
+                    offer_rows.append(offers)
     row = dict(
         connections=round(sum(p[2] for p in points) / len(points), 1) if points else None,
         rooms=round(sum(p[3] for p in points) / len(points), 1) if points else None,
@@ -120,7 +133,24 @@ def summarize(slots, start):
     if classified:
         row["counts"] = {k: sum(c[k] for c in classified) for k in KINDS}
         row["classifiedIntervals"] = len(classified)
+    if offer_rows:
+        row["offerCounts"] = {k: sum(c[k] for c in offer_rows) for k in OFFER_KINDS}
+        row["offerIntervals"] = len(offer_rows)
     return row
+
+
+# Detail can start mid-day. A full set must reconcile exactly
+# with its parent. A shorter set can only account for a subset.
+def valid_subset(values, kinds, covered, available, parent):
+    if type(covered) is not int or not 0 < covered <= available:
+        return False
+    if not isinstance(values, dict) or set(values) != set(kinds):
+        return False
+    if not all(type(v) is int for v in values.values()):
+        return False
+    total = sum(values.values())
+    return (checked_counts(values, total, kinds) is not None and total <= parent
+            and (covered < available or total == parent))
 
 
 def cached_days(directory, now):
@@ -136,6 +166,8 @@ def cached_days(directory, now):
                 continue
             counts = row.pop("counts", None)
             intervals = row.pop("classifiedIntervals", None)
+            offers = row.pop("offerCounts", None)
+            coverage = row.pop("offerIntervals", None)
             if set(row) != {"connections", "rooms", "events", "readings", "intervals"}:
                 continue
             if not all(type(row[k]) is int for k in ("readings", "intervals")):
@@ -152,18 +184,13 @@ def cached_days(directory, now):
             if any((row[k] is None) != (row["readings"] == 0) for k in ("connections", "rooms")):
                 continue
             if counts is not None or intervals is not None:
-                if type(intervals) is not int or not 0 < intervals <= row["intervals"]:
-                    continue
-                if not isinstance(counts, dict) or set(counts) != set(KINDS):
-                    continue
-                if not all(type(v) is int for v in counts.values()):
-                    continue
-                total = sum(counts.values())
-                if not checked_counts(counts, total) or total > row["events"]:
-                    continue
-                if intervals == row["intervals"] and total != row["events"]:
+                if not valid_subset(counts, KINDS, intervals, row["intervals"], row["events"]):
                     continue
                 row.update(counts=counts, classifiedIntervals=intervals)
+            if offers is not None or coverage is not None:
+                if not counts or not valid_subset(offers, OFFER_KINDS, coverage, intervals, counts["offers"]):
+                    continue
+                row.update(offerCounts=offers, offerIntervals=coverage)
             cached[start] = row
         except (OSError, ValueError):
             continue
@@ -207,6 +234,9 @@ def snapshot(status, lines, now, cached=None, directory=None):
         counts = checked_counts(activity.get("event_counts"), activity.get("events_relayed"))
         if counts:
             result["sinceRestart"] = counts
+            offers = checked_counts(activity.get("offer_counts"), counts["offers"], OFFER_KINDS)
+            if offers:
+                result["offersSinceRestart"] = offers
     else:
         samples[-1] = None
     return result

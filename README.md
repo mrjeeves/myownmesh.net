@@ -44,7 +44,7 @@ keep it in sync when those change.
 
 Serve the repo root over HTTP, for example with `python -m http.server 8000 --bind 127.0.0.1`. Check the three peer scenarios and four desktop views. The diagram uses CSS radio controls. The desktop tour uses the Svelte UI shipped in MyOwnMesh v0.4.0 with sample devices supplied at the Tauri boundary. Keep the PNGs in sync with `docs/images/` in MyOwnMesh. Never capture real device identifiers or credentials for the public site.
 
-The installer and download links follow the latest release. The release announcement links to [v0.4.0](https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.0), which introduced hybrid TLS. The source commands and Rust example pin that tag. Update the visible commands and copy buttons together when changing the example version. The typefaces are served locally with their OFL licenses in `assets/fonts/`.
+The installer and download links follow the latest release. The release announcement, source commands and Rust example use [v0.4.10](https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.10). Update the visible commands and copy buttons together. The typefaces are served locally with their OFL licenses in `assets/fonts/`.
 
 ## Network status
 
