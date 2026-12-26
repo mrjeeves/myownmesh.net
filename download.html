@@ -7,7 +7,7 @@
   <meta name="description" content="Native installers for macOS, Windows, Linux and Raspberry Pi, plus the portable myownmesh daemon binary and one-line install scripts. Free and MIT-licensed." />
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=7">
+  <link rel="stylesheet" href="/styles.css?v=8">
   <meta name="theme-color" content="#090b15">
   <meta property="og:image" content="https://myownmesh.net/assets/preview.png">
   <meta property="og:image:alt" content="MyOwnMesh pairs X25519 and ML-KEM-768 for hybrid key exchange">
@@ -44,7 +44,7 @@
           or run the headless daemon on a server or embedded device.
         </p>
         <p class="release-info" id="release-info"><a href="https://github.com/mrjeeves/MyOwnMesh/releases/latest">View the latest release ↗</a></p>
-        <p class="release-note"><a href="https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.10">v0.4.10</a> · Devices can connect directly during a hub outage and switch back when the hub recovers. <a href="/status/">View relay activity</a>.</p>
+        <p class="release-note">See how devices <a href="/#discovery">find nearby peers and recover from Venue outages</a>, or <a href="/status/">check the public relay</a>.</p>
         <div class="suggested" id="suggested" hidden>
           <span class="suggested-label">Looks like you're on
             <span id="suggested-os">your computer</span> — we'd suggest:</span>
@@ -59,10 +59,8 @@
       <div class="inner">
         <h2>Desktop app</h2>
         <p class="section-lede">
-          The Tauri GUI — a desktop client for the mesh. Every bundle
-          carries the <code>myownmesh</code> daemon inside and
-          auto-spawns it, so installing the app gets you both; a bare
-          <code>myownmesh</code> on your PATH opens the GUI.
+          Each installer includes the desktop app and the daemon it starts.
+          For separate binaries, see the <a class="link" href="https://github.com/mrjeeves/MyOwnMesh/releases/latest">release archives</a>.
         </p>
 
         <div class="dl-grid">
@@ -76,7 +74,7 @@
             </header>
             <div class="dl-row">
               <a class="dl-btn dl-btn-primary" data-asset-pattern="MyOwnMesh_[0-9.]+_aarch64\.dmg$" href="https://github.com/mrjeeves/MyOwnMesh/releases/latest">
-                <span class="dl-btn-title">Apple Silicon (M1–M4)</span>
+                <span class="dl-btn-title">Apple Silicon</span>
                 <span class="dl-btn-file">.dmg</span>
               </a>
               <a class="dl-btn" data-asset-pattern="MyOwnMesh_[0-9.]+_x64\.dmg$" href="https://github.com/mrjeeves/MyOwnMesh/releases/latest">
@@ -84,7 +82,7 @@
                 <span class="dl-btn-file">.dmg</span>
               </a>
             </div>
-            <p class="dl-tip">Unsigned alpha build:  → About This Mac shows your chip; first launch may need right-click → Open.</p>
+            <p class="dl-tip">Check About This Mac to see whether you have an Apple or Intel chip.</p>
           </article>
 
           <article class="dl-platform">
@@ -153,7 +151,7 @@
                 <span class="dl-btn-file">.AppImage</span>
               </a>
             </div>
-            <p class="dl-tip">Use 64-bit Raspberry Pi OS (Bookworm or newer). The 32-bit <code>armv7l</code> image isn't supported.</p>
+            <p class="dl-tip">Use 64-bit Raspberry Pi OS (Bookworm or newer). For 32-bit ARMv7, use the <a class="link" href="#daemon">headless daemon</a>.</p>
           </article>
         </div>
       </div>
@@ -161,7 +159,7 @@
 
     <section class="dl-section dl-section-alt">
       <div class="inner">
-        <h2>Headless daemon</h2>
+        <h2 id="daemon">Headless daemon</h2>
         <p class="section-lede">
           Just the <code>myownmesh</code> daemon and CLI — one
           binary for a server, Pi or embedded board. Choose the archive for your device.
@@ -217,7 +215,7 @@
       <div class="inner">
         <h2 id="build">Install from the command line</h2>
         <p class="section-lede">The installers verify SHA-256 and install the latest desktop app and daemon.
-          Choose <a class="link" href="#source">From source</a> to build the v0.4.10 daemon with Cargo.</p>
+          Choose <a class="link" href="#source">From source</a> to build the <span data-release-tag>v0.4.12</span> daemon with Cargo.</p>
         <div id="source" class="install-tabs" role="group" aria-label="Install platform">
           <button type="button" class="tab active" data-os="unix" aria-pressed="true">macOS / Linux</button>
           <button type="button" class="tab" data-os="windows" aria-pressed="false">Windows</button>
@@ -235,10 +233,10 @@ irm https://myownmesh.net/install.ps1 | iex</code></pre>
         </div>
         <div data-os="source" class="install-snippet">
           <pre><code><span class="c"># From source — needs cargo (https://rustup.rs)</span>
-git clone --branch v0.4.10 https://github.com/mrjeeves/MyOwnMesh
-cd MyOwnMesh
-cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
-          <button type="button" class="copy-btn" data-copy="git clone --branch v0.4.10 https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy install commands">Copy</button>
+<span id="build-command">git clone --branch <span data-release-tag>v0.4.12</span> https://github.com/mrjeeves/MyOwnMesh &amp;&amp;
+cd MyOwnMesh &amp;&amp;
+cargo install --locked --path crates/myownmesh --bin myownmesh</span></code></pre>
+          <button type="button" class="copy-btn" data-source="build-command" aria-label="Copy install commands">Copy</button>
           <p class="release-note">This builds the daemon. <a href="https://github.com/mrjeeves/MyOwnMesh#2-run-the-desktop-gui">Run the desktop GUI from source ↗</a></p>
         </div>
         <p class="section-foot">
@@ -285,6 +283,6 @@ cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
       <a href="/#get">Install</a>
     </div>
   </footer>
-  <script src="/main.js?v=3" defer></script>
+  <script src="/main.js?v=4" defer></script>
 </body>
 </html>

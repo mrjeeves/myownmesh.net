@@ -279,6 +279,10 @@ section p strong { color: var(--text); }
   position: relative;
   margin: 0.5rem 0 0.25rem;
 }
+@media (scripting: none) {
+  .install-tabs .tab, .copy-btn { display: none; }
+  .install-snippet { display: block; }
+}
 .install-snippet.active {
   display: block;
 }
@@ -330,6 +334,38 @@ figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap
 figcaption a { color: var(--accent-bright); }
 .product-shot { margin-block: 1rem; max-width: min(100%, 820px); overflow: hidden; }
 .routes, .doc-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 32px; }
+.venue-map {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin-block: 14px;
+  padding: 0 4%;
+  height: 192px;
+  background: radial-gradient(#8393c831 1px, transparent 1px) center / 16px 16px;
+}
+.venue-map svg { width: clamp(40px, 6vw, 60px); fill: var(--bg); stroke: var(--accent-bright); stroke-width: 2.5; z-index: 1; }
+.venue-map .wire { margin: 0; }
+.venue-route {
+  position: absolute;
+  inset-inline: calc(4% + clamp(20px, 3vw, 30px));
+  height: 38%;
+  text-align: center;
+  border: 1px dashed currentColor;
+  font: .8rem var(--mono);
+  color: var(--accent-bright);
+}
+.primary-route { top: 12%; border-bottom: 0; border-radius: 18px 18px 0 0; }
+.public-route { bottom: 12%; border-top: 0; border-radius: 0 0 18px 18px; align-content: end; }
+.venue-route > span { display: inline-block; background: var(--bg); border: 1px solid; border-radius: 6px; padding: 6px 9px; transform: translateY(-50%); }
+.public-route > span { transform: translateY(50%); }
+.venue-route b { font-weight: 600; }
+.venue-demo:has([value="online"]:checked) .public-route,
+.venue-demo:has([value="private"]:checked) .public-route { color: var(--text-dim); border-color: transparent; }
+.venue-demo:has([value="fallback"]:checked, [value="private"]:checked) .primary-route { color: #ffa2ac; border-color: transparent; }
+.venue-demo:has([value="online"]:checked) :is(.outage, .fallback, .private),
+.venue-demo:has([value="fallback"]:checked) :is(.online, .private),
+.venue-demo:has([value="private"]:checked) :is(.online, .fallback) { display: none; }
+
 .routes { margin-block: 38px; }
 .routes svg { width: 100%; max-height: 115px; margin-bottom: 18px; stroke: var(--good); stroke-width: 1.5; fill: none; }
 .routes svg circle { fill: #25254c; stroke: var(--accent); stroke-width: 3; }

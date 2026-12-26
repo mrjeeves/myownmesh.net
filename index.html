@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://myownmesh.net/">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=7">
+  <link rel="stylesheet" href="/styles.css?v=8">
   <meta name="theme-color" content="#090b15">
   <meta property="og:image" content="https://myownmesh.net/assets/preview.png">
   <meta property="og:image:alt" content="MyOwnMesh pairs X25519 and ML-KEM-768 for hybrid key exchange">
@@ -37,9 +37,9 @@
     <section class="intro">
       <div class="inner">
         <div class="pitch">
-          <a class="eyebrow announcement" href="https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.10"><i></i> v0.4.10 &nbsp; / &nbsp; Hub failover and ring routing <span aria-hidden="true">↗</span></a>
+          <a class="eyebrow announcement" href="https://github.com/mrjeeves/MyOwnMesh/releases/latest"><i></i> <span data-release-tag>v0.4.12</span> / Release on GitHub <span aria-hidden="true">↗</span></a>
           <h1>Private mesh.<br><em>Post-quantum</em><br>key exchange.</h1>
-          <p class="lead">Connect your devices directly, at home or across the internet. Upgraded peers combine X25519 and ML-KEM-768 to protect the data they exchange.</p>
+          <p class="lead">Connect devices <a class="link" href="#discovery">nearby or across the internet</a>. Upgraded peers combine X25519 and ML-KEM-768 to protect the data they exchange.</p>
           <div class="actions">
             <a class="btn primary" href="/download.html">Download MyOwnMesh</a>
             <a class="btn ghost" href="#how">How it works <span aria-hidden="true">↓</span></a>
@@ -102,7 +102,38 @@
     <section id="discovery">
       <div class="inner">
         <p class="eyebrow">Discovery &amp; routing</p>
-        <h2>From the same desk to another city.</h2>
+        <div class="split">
+          <div>
+            <h2>How devices find each other.</h2>
+            <p>A Venue is a meeting point where devices exchange connection details. MyOwnMesh relays introduce devices that appear to share a network first.</p>
+            <p>You can let devices meet on public Nostr relays if all your primary Venues go offline. Both devices need to reach the same Venue at the same time.</p>
+            <a class="forward" href="/self-host.html#peers">Choose your Venues →</a>
+          </div>
+          <fieldset class="demo venue-demo">
+            <legend>What if the Venue goes offline?</legend>
+            <div class="choices">
+              <label><input type="radio" name="venue" value="online" checked>Online</label>
+              <label><input type="radio" name="venue" value="fallback">Outage · fallback</label>
+              <label><input type="radio" name="venue" value="private">Outage · private only</label>
+            </div>
+            <div class="venue-map" aria-hidden="true">
+              <div class="venue-route primary-route">
+                <span>Primary <b class="online">online</b><b class="outage">offline</b></span>
+              </div>
+              <div class="venue-route public-route">
+                <span>Public Nostr <b class="online">idle</b><b class="fallback">active</b><b class="private">off</b></span>
+              </div>
+              <svg viewBox="0 0 64 52"><rect x="8" y="5" width="48" height="33" rx="4"/><path d="M8 38 3 44h58l-5-6M26 41h12"/></svg>
+              <div class="wire"><span>Direct link</span></div>
+              <svg viewBox="0 0 64 52"><rect x="4" y="4" width="56" height="35" rx="4"/><path d="M5 31h54M28 39l-2 9m10-9 2 9m-19 0h26"/></svg>
+            </div>
+            <div aria-live="polite">
+              <p class="online">The primary Venue introduces the devices. Public fallback stays idle. These two devices send data directly to each other.</p>
+              <p class="fallback">After a sustained outage, both devices use public signaling. The relay can see signaling metadata. Fallback stops once a primary is stable again.</p>
+              <p class="private">Public fallback is off. The direct link can stay up. New connections need another shared Venue or local discovery.</p>
+            </div>
+          </fieldset>
+        </div>
         <div class="routes">
           <article>
             <svg viewBox="0 0 260 92" aria-hidden="true">
@@ -111,7 +142,7 @@
               <text x="130" y="35">mDNS</text>
             </svg>
             <h3>On the LAN</h3>
-            <p>Devices use mDNS to find peers with the same network ID nearby. You can run a local mesh without internet access.</p>
+            <p>On the same LAN, devices can use mDNS to find peers with the same network ID, even without internet access.</p>
           </article>
           <article>
             <svg viewBox="0 0 260 92" aria-hidden="true">
@@ -120,7 +151,7 @@
               <text x="130" y="48">Direct</text>
             </svg>
             <h3>Across the internet</h3>
-            <p>A signaling relay introduces the devices. ICE tests routes, using STUN to help find a direct path. You still decide who joins.</p>
+            <p>When a <a class="link" href="https://github.com/mrjeeves/MyOwnMesh/blob/main/docs/PROTOCOL.md#nearby-discovery-and-endpoint-selection">Venue flags a peer as remote</a>, updated clients omit private addresses from connection offers. ICE and STUN help find a direct path.</p>
           </article>
           <article>
             <svg viewBox="0 0 260 92" aria-hidden="true">
@@ -129,12 +160,12 @@
               <circle cx="46" cy="64" r="9"/><circle cx="214" cy="64" r="9"/><text x="130" y="36">TURN</text>
             </svg>
             <h3>When direct paths fail</h3>
-            <p>TURN passes encrypted traffic between the same two peers. A hybrid data link stays hybrid through the relay.</p>
+            <p>TURN passes encrypted traffic between the same two peers. A hybrid link stays hybrid. A backup signaling Venue cannot replace a TURN server.</p>
           </article>
         </div>
         <div id="selfhost">
           <div><h3>Run the infrastructure yourself.</h3>
-            <p>Host signaling, STUN and TURN in the daemon. If another mesh device forwards a message, it can read it. Each hop has its own keys.</p></div>
+            <p>Host signaling, STUN and TURN with one daemon. If a mesh device forwards messages between peers, each hop uses its own keys and the forwarding device can read those messages.</p></div>
           <a href="/self-host.html" class="btn ghost">Self-hosting guide →</a>
         </div>
       </div>
@@ -146,7 +177,7 @@
           <p class="eyebrow">Get MyOwnMesh</p>
           <h2>Start with two devices.</h2>
           <p>Install the app on your computers or run just the daemon on a server. Join the same network, compare the verification codes and approve the connection.</p>
-          <a href="/download.html" class="forward">All downloads <span id="version-badge"></span> →</a>
+          <a href="/download.html" class="forward">All downloads <span data-release-tag>v0.4.12</span> →</a>
         </div>
         <div>
           <h3>Install from the terminal</h3>
@@ -168,10 +199,10 @@ irm https://myownmesh.net/install.ps1 | iex</code></pre>
         </div>
         <div data-os="source" class="install-snippet">
           <pre><code><span class="c"># From source — needs cargo (https://rustup.rs)</span>
-git clone --branch v0.4.10 https://github.com/mrjeeves/MyOwnMesh
-cd MyOwnMesh
-cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
-          <button type="button" class="copy-btn" data-copy="git clone --branch v0.4.10 https://github.com/mrjeeves/MyOwnMesh &amp;&amp; cd MyOwnMesh &amp;&amp; cargo install --locked --path crates/myownmesh --bin myownmesh" aria-label="Copy install commands">Copy</button>
+<span id="build-command">git clone --branch <span data-release-tag>v0.4.12</span> https://github.com/mrjeeves/MyOwnMesh &amp;&amp;
+cd MyOwnMesh &amp;&amp;
+cargo install --locked --path crates/myownmesh --bin myownmesh</span></code></pre>
+          <button type="button" class="copy-btn" data-source="build-command" aria-label="Copy install commands">Copy</button>
           <p class="release-note">This builds the daemon. <a href="https://github.com/mrjeeves/MyOwnMesh#2-run-the-desktop-gui">Run the desktop GUI from source ↗</a></p>
         </div>
         </div>
@@ -182,20 +213,20 @@ cargo install --locked --path crates/myownmesh --bin myownmesh</code></pre>
       <div class="inner">
         <p class="eyebrow">For developers</p>
         <h2>Embed the mesh in Rust.</h2>
-        <p class="section-lede">Use current stable Rust. Pin the core and all four WebRTC patches to the same tag in your workspace root. This example requires hybrid TLS and refuses older peers.</p>
+        <p class="section-lede">Use current stable Rust. Pin the core and all four WebRTC patches to the same tag in your workspace root. This example targets v0.4.12 and requires hybrid TLS on both peers.</p>
         <div class="sources">
-                    <div>
+          <div>
             <strong>Cargo.toml</strong>
             <button type="button" class="copy-btn" data-source="sample-0" aria-label="Copy Cargo.toml">Copy</button>
             <pre><code id="sample-0">[dependencies]
-myownmesh-core = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.10" }
+myownmesh-core = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.12" }
 tokio = { version = "1", features = ["full"] }
 
 [patch.crates-io]
-interceptor = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.10" }
-webrtc-util = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.10" }
-turn = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.10" }
-webrtc-mdns = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.10" }</code></pre>
+interceptor = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.12" }
+webrtc-util = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.12" }
+turn = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.12" }
+webrtc-mdns = { git = "https://github.com/mrjeeves/MyOwnMesh", tag = "v0.4.12" }</code></pre>
           </div>
           <div>
             <strong>src/main.rs</strong>
@@ -249,6 +280,6 @@ async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
       <a href="/#get">Install</a>
     </div>
   </footer>
-  <script src="/main.js?v=3" defer></script>
+  <script src="/main.js?v=4" defer></script>
 </body>
 </html>
