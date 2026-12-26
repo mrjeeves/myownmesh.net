@@ -167,12 +167,11 @@
       el.textContent = "Couldn't reach the GitHub releases API — the buttons below go to the releases page instead.";
       return;
     }
-    const tag = release.tag.charAt(0) === 'v' ? release.tag : `v${release.tag}`;
     const date = fmtDate(release.published);
     const link = document.createElement('a');
     link.className = 'link';
     link.href = LATEST_PAGE;
-    link.textContent = tag;
+    link.textContent = release.tag;
     el.replaceChildren('Latest release ', link, date ? ' · ' + date : '');
   }
 
@@ -221,8 +220,14 @@
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const r = await res.json();
-      const badge = document.getElementById('version-badge');
-      if (badge) badge.textContent = r.tag_name;
+      // The tag is also copied into a shell command. Only accept stable
+      // version numbers, keeping the static example for any other format.
+      if (typeof r.tag_name !== 'string' || !/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(r.tag_name)) {
+        throw new Error('Unexpected release tag');
+      }
+      document.querySelectorAll('[data-release-tag]').forEach(el => {
+        el.textContent = r.tag_name;
+      });
 
       const assets = {};
       for (const a of r.assets || []) assets[a.name] = a.browser_download_url;

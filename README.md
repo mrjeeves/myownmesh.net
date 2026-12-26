@@ -42,9 +42,13 @@ keep it in sync when those change.
 
 ## Refreshing the tour
 
-Serve the repo root over HTTP, for example with `python -m http.server 8000 --bind 127.0.0.1`. Check the three peer scenarios and four desktop views. The diagram uses CSS radio controls. The desktop tour uses the Svelte UI shipped in MyOwnMesh v0.4.0 with sample devices supplied at the Tauri boundary. Keep the PNGs in sync with `docs/images/` in MyOwnMesh. Never capture real device identifiers or credentials for the public site.
+Serve the repo root over HTTP, for example with `python -m http.server 8000 --bind 127.0.0.1`. Check the three handshake scenarios, the three Venue scenarios and all four desktop views. Both diagrams use CSS radio controls. The desktop tour uses the Svelte UI shipped in MyOwnMesh v0.4.0 with sample devices supplied at the Tauri boundary. Keep the PNGs in sync with `docs/images/` in MyOwnMesh. Never capture real device identifiers or credentials for the public site.
 
-The installer and download links follow the latest release. The release announcement, source commands and Rust example use [v0.4.10](https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.10). Update the visible commands and copy buttons together. The typefaces are served locally with their OFL licenses in `assets/fonts/`.
+The existing GitHub release request also fills each `[data-release-tag]`, including the daemon build commands. Copy buttons read those commands directly from the page. Test with GitHub unavailable as well. The static commands should still work, and every download should link to GitHub.
+
+The Rust example deliberately pins all five dependencies to [v0.4.12](https://github.com/mrjeeves/MyOwnMesh/releases/tag/v0.4.12). To refresh the tested version, update the static tags and Rust example together, then run `cargo check` in a fresh project with both copied snippets. Keep historical feature requirements and screenshot versions unchanged.
+
+The typefaces are served locally with their OFL licenses in `assets/fonts/`.
 
 ## Network status
 
